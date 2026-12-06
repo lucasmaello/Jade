@@ -709,26 +709,17 @@
     <!-- ================= ABA 1: INÍCIO (PAINEL + RADAR) ================= -->
     <section id="view-inicio" class="tab-view active">
       <div class="segmented-control">
-        <button class="seg-btn active" id="sub-btn-painel" onclick="switchHomeSub('painel')">Painel Executivo</button>
-        <button class="seg-btn" id="sub-btn-radar" onclick="switchHomeSub('radar')">Radar & Notícias</button>
+        <button class="seg-btn active" id="sub-btn-painel" onclick="switchHomeSub('painel')">Hoje</button>
+        <button class="seg-btn" id="sub-btn-radar" onclick="switchHomeSub('radar')">Notícias</button>
       </div>
 
       <!-- Sub-view: Painel -->
       <div id="home-sub-painel" style="display:flex; flex-direction:column; gap:14px;">
-        <div class="glass-card" onclick="goFin()" style="cursor:pointer;">
-          <div style="display:flex; justify-content:space-between; align-items:center;"><span class="micro-label">Resumo do mês</span><span style="color:var(--text-secondary);">›</span></div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px;">
-            <div><div class="micro-label" style="font-size:9.5px;">Tenho nas contas</div><div class="metric-val num" style="font-size:20px; margin-top:3px;" id="dash-tenho">R$ 0,00</div></div>
-            <div><div class="micro-label" style="font-size:9.5px;">A pagar este mês</div><div class="metric-val num" style="font-size:20px; margin-top:3px;" id="dash-mes">R$ 0,00</div></div>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:baseline; margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.07);">
-            <span class="micro-label">Sobra</span><span class="num" style="font-size:17px;" id="dash-sobra">R$ 0,00</span>
-          </div>
-        </div>
+        <div class="glass-card" onclick="goFin()" style="cursor:pointer;" id="dash-fin"></div>
 
         <div class="glass-card">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span class="micro-label">Check-in Mental & Energia</span>
+            <span class="micro-label">Como você está hoje?</span>
             <span class="num" style="font-size:12px; color:var(--emerald-soft);" id="mood-label">Nível 4/5</span>
           </div>
           <div class="mood-row" id="mood-selector">
@@ -742,17 +733,17 @@
 
         <div class="glass-card">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span class="micro-label">Foco Prioritário de Hoje</span>
+            <span class="micro-label">Prioridades de hoje</span>
             <span class="num" style="font-size:12px; color:var(--text-secondary);" id="today-tasks-count">1/3</span>
           </div>
           <div class="list-stack" id="dash-tasks-list"></div>
         </div>
 
-        <button class="btn-jade" onclick="copyGeminiContext()">
+        <button class="btn-ghost" style="font-size:12px;" onclick="copyGeminiContext()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" />
           </svg>
-          Copiar Contexto Atual para o Gemini
+          Copiar meu resumo para perguntar ao Gemini
         </button>
       </div>
 
@@ -778,23 +769,22 @@
     <!-- ================= ABA 2: FINANÇAS ================= -->
     <section id="view-financas" class="tab-view">
       <div class="segmented-control">
-        <button class="seg-btn active" id="fin-tab-mensal" onclick="switchFinSub('mensal')">Mensal</button>
+        <button class="seg-btn active" id="fin-tab-mensal" onclick="switchFinSub('mensal')">Meu dinheiro</button>
         <button class="seg-btn" id="fin-tab-dividas" onclick="switchFinSub('dividas')">Dívidas</button>
-        <button class="seg-btn" id="fin-tab-bancos" onclick="switchFinSub('bancos')">Bancos</button>
+        <button class="seg-btn" id="fin-tab-bancos" onclick="switchFinSub('bancos')">Importar</button>
       </div>
 
       <!-- Sub-aba Mensal & Cartões -->
       <div id="fin-sub-mensal" style="display:flex; flex-direction:column; gap:14px;">
+        <div id="mes-panel" style="display:flex; flex-direction:column; gap:14px;"></div>
         <div id="saldo-panel"></div>
-        <div id="comp-panel"></div>
+        <div id="comp-panel" style="display:none;"></div>
+        <div class="micro-label" style="margin:4px 2px -6px;">Cartões · toque para ver detalhes</div>
         <!-- Carrossel Cartões Nubank, Bradesco Prime & Itaú -->
         <div class="cards-carousel" id="cards-carousel"></div>
 
 
-        <div class="glass-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <span class="micro-label">Novo Lançamento Rápido</span>
-          </div>
+        <details class="glass-card"><summary style="cursor:pointer; list-style:none; display:flex; justify-content:space-between; font-size:13.5px;"><span>＋ Lançar um gasto à mão</span><span style="color:var(--text-secondary);">⌄</span></summary><div style="margin-top:12px;">
           <div style="display:grid; grid-template-columns:1fr 110px; gap:8px; margin-bottom:8px;">
             <input type="text" id="tx-desc" class="jade-input" placeholder="Ex: Recarga BYD, Mercado, Sessão..." />
             <input type="number" id="tx-val" class="jade-input num" placeholder="R$ 0,00" />
@@ -812,16 +802,17 @@
             </select>
             <button class="btn-jade" style="padding:10px;" onclick="addTransaction()">+ Lançar</button>
           </div>
-        </div>
+        </div></details>
 
-        <div class="glass-card">
-          <div class="micro-label">Movimentações Recentes</div>
-          <div class="list-stack" id="tx-list"></div>
-        </div>
+        <details class="glass-card"><summary style="cursor:pointer; list-style:none; display:flex; justify-content:space-between; font-size:13.5px;"><span>Últimos lançamentos</span><span style="color:var(--text-secondary);">⌄</span></summary>
+          <div class="list-stack" id="tx-list" style="margin-top:10px;"></div>
+        </details>
       </div>
 
       <!-- Sub-aba Recuperação de Dívidas -->
       <div id="fin-sub-dividas" style="display:none; flex-direction:column; gap:14px;">
+        <div id="plano-panel" style="display:flex; flex-direction:column; gap:14px;"></div>
+        <details id="debts-details" open style="display:flex; flex-direction:column; gap:14px;"><summary class="glass-card" style="cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; font-size:13.5px;"><span>Ver todas as dívidas, uma por uma</span><span style="color:var(--text-secondary);">⌄</span></summary><div style="display:flex; flex-direction:column; gap:14px; margin-top:14px;">
         <div class="glass-card">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <div>
@@ -846,6 +837,7 @@
         </div>
 
         <div id="debts-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div></details>
 
         <details class="glass-card"><summary class="micro-label" style="cursor:pointer; list-style:none;">＋ Adicionar dívida manualmente</summary><div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
           <input type="text" id="nd-name" class="jade-input" placeholder="Nome (ex.: Empréstimo Itaú)" />
@@ -890,30 +882,14 @@
 
       
       <div id="fin-sub-bancos" style="display:none; flex-direction:column; gap:14px;">
-        <div class="glass-card" style="display:flex; flex-direction:column; gap:8px;">
-          <div class="micro-label">Conexão com bancos (Pluggy · Open Finance)</div>
-          <div id="pl-status" style="font-size:12.5px; color:var(--text-secondary); line-height:1.5;"></div>
-          <input type="text" id="pl-id" class="jade-input" placeholder="Client ID" autocomplete="off" autocapitalize="off" />
-          <input type="password" id="pl-secret" class="jade-input" placeholder="Client Secret (fica só neste celular)" autocomplete="off" />
-          <textarea id="pl-items" class="jade-textarea" rows="3" placeholder="Item IDs, um por linha (um por banco conectado)"></textarea>
-          <input type="text" id="pl-proxy" class="jade-input" placeholder="Endereço do proxy (só se der erro de CORS)" autocapitalize="off" />
-          <label style="display:flex; gap:8px; align-items:flex-start; font-size:12px; color:var(--text-secondary);"><input type="checkbox" id="pl-auto" style="width:auto; margin-top:2px;"> Sincronizar ao abrir o app (no máximo a cada 6 horas)</label>
-          <button class="btn-jade" onclick="pluggySaveForm()">Salvar</button>
-          <button class="btn-jade" id="pl-sync" onclick="pluggySync()">Sincronizar agora</button>
-        </div>
-        <div class="glass-card" style="display:flex; flex-direction:column; gap:8px;">
-          <div class="micro-label">Diagnóstico</div>
-          <pre id="pl-log" style="white-space:pre-wrap; word-break:break-word; font-size:11.5px; line-height:1.45; color:var(--text-secondary); max-height:38vh; overflow:auto; margin:0;">Nenhuma sincronização ainda.</pre>
-          <button class="btn-ghost" onclick="pluggyCopyLog()">Copiar diagnóstico</button>
-        </div>
         <div class="glass-card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <span class="micro-label">Leitor Real de Faturas (PDF / Print / CSV)</span>
-            <span class="pill-badge" id="ai-reader-status">Gemini + CSV</span>
+            <span class="micro-label">Importar fatura ou extrato</span>
+            
           </div>
           <label class="dropzone" for="statement-file-input">
-            <div style="font-size:14px; font-weight:600; color:var(--emerald-soft);">Selecionar PDF ou Print da Fatura</div>
-            <div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">Lê PDF de faturas do Itaú, Nubank e Bradesco, prints (com Gemini) e CSV</div>
+            <div style="font-size:14px; font-weight:600; color:var(--emerald-soft);">Escolher PDF ou print</div>
+            <div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">Fatura de qualquer cartão ou extrato do Bradesco. O app mostra o que leu antes de salvar.</div>
             <input type="file" id="statement-file-input" accept=".pdf,.csv,.txt,.ofx,image/*" multiple style="display:none;" onchange="handleStatementUpload(event)" />
           </label>
 
@@ -947,7 +923,7 @@
       
 
         <div class="glass-card" style="display:flex; flex-direction:column; gap:8px;">
-          <div class="micro-label">Contas manuais (bancos sem conexão)</div>
+          <div class="micro-label">Saldo de outras contas (digitado)</div>
           <div id="manual-accts" style="display:flex; flex-direction:column; gap:6px;"></div>
           <div style="display:flex; gap:8px;">
             <input type="text" id="ma-bank" class="jade-input" placeholder="Banco (ex.: Nubank)" />
@@ -956,6 +932,23 @@
           <button class="btn-jade" onclick="addManualAcct()">Adicionar conta</button>
         </div>
 
+        <details class="glass-card"><summary style="cursor:pointer; list-style:none; display:flex; justify-content:space-between; font-size:13.5px;"><span>Avançado: conexão automática, cópias de segurança e limpeza</span><span style="color:var(--text-secondary);">⌄</span></summary><div style="display:flex; flex-direction:column; gap:14px; margin-top:14px;">
+        <div class="glass-card" style="display:flex; flex-direction:column; gap:8px;">
+          <div class="micro-label">Conexão com bancos (Pluggy · Open Finance)</div>
+          <div id="pl-status" style="font-size:12.5px; color:var(--text-secondary); line-height:1.5;"></div>
+          <input type="text" id="pl-id" class="jade-input" placeholder="Client ID" autocomplete="off" autocapitalize="off" />
+          <input type="password" id="pl-secret" class="jade-input" placeholder="Client Secret (fica só neste celular)" autocomplete="off" />
+          <textarea id="pl-items" class="jade-textarea" rows="3" placeholder="Item IDs, um por linha (um por banco conectado)"></textarea>
+          <input type="text" id="pl-proxy" class="jade-input" placeholder="Endereço do proxy (só se der erro de CORS)" autocapitalize="off" />
+          <label style="display:flex; gap:8px; align-items:flex-start; font-size:12px; color:var(--text-secondary);"><input type="checkbox" id="pl-auto" style="width:auto; margin-top:2px;"> Sincronizar ao abrir o app (no máximo a cada 6 horas)</label>
+          <button class="btn-jade" onclick="pluggySaveForm()">Salvar</button>
+          <button class="btn-jade" id="pl-sync" onclick="pluggySync()">Sincronizar agora</button>
+        </div>
+        <div class="glass-card" style="display:flex; flex-direction:column; gap:8px;">
+          <div class="micro-label">Diagnóstico</div>
+          <pre id="pl-log" style="white-space:pre-wrap; word-break:break-word; font-size:11.5px; line-height:1.45; color:var(--text-secondary); max-height:38vh; overflow:auto; margin:0;">Nenhuma sincronização ainda.</pre>
+          <button class="btn-ghost" onclick="pluggyCopyLog()">Copiar diagnóstico</button>
+        </div>
         <div class="glass-card" style="display:flex; flex-direction:column; gap:8px;">
           <div class="micro-label">Histórico e recuperação</div>
           <div style="font-size:12px; color:var(--text-secondary); line-height:1.5;">O app guarda cópias automáticas antes de limpar, excluir ou sincronizar. Toque em Restaurar para voltar a uma delas. As credenciais atuais são mantidas.</div>
@@ -977,6 +970,7 @@
           <p style="margin-top:6px;"><b>Erro de rede ou CORS:</b> o navegador pode bloquear a chamada direta à API. Nesse caso, publique o arquivo <code>pluggy-proxy-worker.js</code> no Cloudflare Workers (gratuito) e cole o endereço dele no campo do proxy.</p>
           <p style="margin-top:6px;"><b>Segurança:</b> o Client Secret não entra no backup exportado nem vai para o GitHub.</p>
         </details>
+        </div></details>
       </div>
 
       
@@ -1142,7 +1136,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <div>
           <div class="brand-title">Configurações & App</div>
-          <div class="brand-sub">Offline-first, Ícone Jade & Backup · v29</div>
+          <div class="brand-sub">Offline-first, Ícone Jade & Backup · v50</div>
         </div>
         <button class="icon-circle-btn" onclick="closeModal('settings-modal')">✕</button>
       </div>
@@ -1802,7 +1796,8 @@
       if (/EMPRESTIMO PESSOAL|EMPR\. PESSOAL|LIB EMPRESTIM/.test(d) && cr) return { kind: 'loanin', cat: 'Empréstimo recebido' };
       if (/CARTAO CREDITO\/DEBITO|SAQUE CARTAO/.test(d)) return { kind: 'cardloan', cat: 'Cartão como dinheiro' };
       if (/DEVOLUCAO PIX/.test(d)) return { kind: 'refund', cat: 'Estorno' };
-      if (/RECEBIMENTO FORNECEDOR/.test(d)) return { kind: 'income', cat: 'Reembolsos e variáveis' };
+      if (cr && /SHIRLEI ROSA/.test(d)) return { kind: 'income', cat: 'Shirlei (receita)' };
+      if (/RECEBIMENTO FORNECEDOR|PAGFOR/.test(d)) return { kind: 'income', cat: 'Reembolso estacionamento (PagFor)' };
       if (/RENTAB\.INVEST/.test(d)) return { kind: 'income', cat: 'Rendimentos' };
       if (cr) return { kind: 'income', cat: 'Pix e outras entradas' };
       let cat = 'Outros';
@@ -1845,12 +1840,249 @@
       const sec = t => `<div class="micro-label" style="margin:14px 0 6px;">${t}</div>`;
       const sums = months.map(m => { const o = spend[m] || {}, tot = Object.values(o).reduce((a, b) => a + b, 0); const rows = Object.entries(o).sort((a, b) => b[1] - a[1]).map(([c, v]) => `<div style="display:flex; justify-content:space-between; font-size:12.5px;"><span>${esc(c)}</span><span class="num">${formatBRL(v)}</span></div>`).join('');
         return `<div class="glass-card" style="margin-bottom:8px;"><div style="display:flex; justify-content:space-between; font-weight:600; font-size:13px; margin-bottom:6px;"><span>${m.slice(5)}/${m.slice(0, 4)}</span><span class="num">${formatBRL(tot)}</span></div>${rows || '<span style="font-size:12px; color:var(--text-secondary);">Sem gastos categorizados</span>'}</div>`; }).join('');
+      const inc = {}; tx.filter(t => t.val > 0 && (t.kind === 'salary' || t.kind === 'income' || t.kind === 'refund')).forEach(t => { const m = t.iso.slice(0, 7); (inc[m] = inc[m] || {})[t.cat] = ((inc[m] || {})[t.cat] || 0) + t.val; });
+      const park = {}; tx.filter(t => t.kind === 'refundable').forEach(t => { const m = t.iso.slice(0, 7); park[m] = (park[m] || 0) - t.val; });
+      const incs = months.map(m => { const o = inc[m] || {}, tot = Object.values(o).reduce((a, b) => a + b, 0); const rows = Object.entries(o).sort((a, b) => b[1] - a[1]).map(([c, v]) => `<div style="display:flex; justify-content:space-between; font-size:12.5px;"><span>${esc(c)}</span><span class="num">${formatBRL(v)}</span></div>`).join('');
+        return `<div class="glass-card" style="margin-bottom:8px;"><div style="display:flex; justify-content:space-between; font-weight:600; font-size:13px; margin-bottom:6px;"><span>${m.slice(5)}/${m.slice(0, 4)}</span><span class="num" style="color:var(--emerald-soft);">${formatBRL(tot)}</span></div>${rows || '<span style="font-size:12px; color:var(--text-secondary);">Sem entradas.</span>'}${park[m] ? `<div style="font-size:11px; color:var(--text-secondary); margin-top:6px;">Estacionamento pago no mês: ${formatBRL(park[m])} (reembolsado, fora dos gastos)</div>` : ''}</div>`; }).join('');
       const list = tx.slice(0, 40).map(t => `<div style="display:flex; justify-content:space-between; gap:8px; font-size:12px;"><span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${fmt(t.iso)} · ${esc(t.desc)}</span><span class="num" style="color:${t.val < 0 ? '#E3D6A0' : 'var(--emerald-soft)'}">${formatBRL(t.val)}</span></div>`).join('');
       document.getElementById('card-modal-body').innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><div class="brand-title">Extrato e categorias</div><button class="icon-circle-btn" onclick="closeModal('card-modal')">✕</button></div>
-        <div style="font-size:11.5px; color:var(--text-secondary); margin-top:4px;">Gastos reais da conta (sem faturas de cartão, parcelas de empréstimo e transferências próprias).</div>
-        ${sec('Gastos por mês e categoria')}${sums || '<div class="glass-card">Sem dados.</div>'}${sec('Últimos lançamentos (' + tx.length + ' no total)')}<div class="glass-card" style="display:flex; flex-direction:column; gap:6px;">${list}</div>`;
+        <div style="font-size:11.5px; color:var(--text-secondary); margin-top:4px;">Gastos reais da conta (sem faturas de cartão, parcelas de empréstimo, transferências próprias).</div>
+        ${sec('Entradas por mês')}${incs || '<div class="glass-card">Sem dados.</div>'}${sec('Gastos por mês e categoria')}${sums || '<div class="glass-card">Sem dados.</div>'}${sec('Últimos lançamentos (' + tx.length + ' no total)')}<div class="glass-card" style="display:flex; flex-direction:column; gap:6px;">${list}</div>`;
       openModal('card-modal');
     }
+
+    // ===== Empréstimo no cartão × compra parcelada =====
+    const LOAN_RE = /acfstransp|anacrsfosas|recarga\s*pay|cannect|99\s*pay|saque|cart[aã]o\s*cr[eé]dito|cart[aã]o\s*d[eé]bito|emprest|\bcdc\b/i;
+    const kindOfInst = (cid, base) => (state.instKind || {})[cid + '|' + base] || (LOAN_RE.test(base) ? 'loan' : 'purchase');
+    function buildCardDebts(cid, items, declared) {
+      const m = cardMeta(cid), gs = instGroups(items);
+      const c = { loan: { rem: 0, mon: 0, n: 0 }, purchase: { rem: 0, mon: 0, n: 0 } };
+      gs.forEach(g => { const o = c[kindOfInst(cid, g.base)]; o.rem += (g.y - g.x) * g.v; if (g.x < g.y) { o.mon += g.v; o.n++; } });
+      state.cardFuture = state.cardFuture || {};
+      if (declared > 0) state.cardFuture[cid] = declared;
+      const old = state.debts.filter(d => d.id === m.debtId || d.id === m.debtId + 500000).reduce((t, d) => t + d.total - d.paid, 0);
+      const fut = state.cardFuture[cid] > 0 ? state.cardFuture[cid] : old;
+      const tot = c.loan.rem + c.purchase.rem;
+      if (!gs.length && !(declared > 0)) return { remaining: old };
+      const f = fut > 0 && tot > 0 ? fut / tot : 1, r2 = v => Math.round(v * 100) / 100;
+      state.debts = state.debts.filter(d => d.id !== m.debtId && d.id !== m.debtId + 500000);
+      if (!gs.length) { state.debts.push({ id: m.debtId, name: 'Parcelado ' + m.name, total: r2(declared), paid: 0, rate: 0, parcela: 0, due: 0, auto: true }); return { remaining: declared }; }
+      if (c.purchase.rem > 0) state.debts.push({ id: m.debtId, name: `Parcelado ${m.name}${c.purchase.n ? ' (' + c.purchase.n + ' compras)' : ''}`, total: r2(c.purchase.rem * f), paid: 0, rate: 0, parcela: r2(c.purchase.mon), due: 0, auto: true });
+      if (c.loan.rem > 0) state.debts.push({ id: m.debtId + 500000, name: `Empréstimo no cartão ${m.name}${c.loan.n ? ' (' + c.loan.n + ')' : ''}`, total: r2(c.loan.rem * f), paid: 0, rate: 0, parcela: r2(c.loan.mon), due: 0, auto: true, cardLoan: true });
+      return { remaining: r2(tot * f) };
+    }
+    function openInstKinds() {
+      const list = [];
+      cardIds().forEach(cid => instGroups(state.transactions.filter(t => t.card === cid)).filter(g => g.x < g.y).forEach(g => list.push({ cid, base: g.base, x: g.x, y: g.y, v: g.v, k: kindOfInst(cid, g.base) })));
+      window._instList = list;
+      const sum = k => list.filter(l => l.k === k).reduce((t, l) => t + (l.y - l.x) * l.v, 0), mon = k => list.filter(l => l.k === k).reduce((t, l) => t + l.v, 0);
+      const chip = (i, k, lab, on, col) => `<button onclick="setInstKind(${i},'${k}')" style="all:unset; cursor:pointer; padding:5px 11px; border-radius:20px; font-size:11.5px; border:1px solid ${on ? col : 'rgba(255,255,255,.15)'}; color:${on ? '#0b1f17' : 'var(--text-secondary)'}; background:${on ? col : 'transparent'};">${lab}</button>`;
+      const rows = list.sort((a, b) => b.v - a.v).map((l, i) => { l._i = i; return l; }).map((l, i) => `<div style="padding:10px 0; border-top:1px solid rgba(255,255,255,.06);">
+        <div style="display:flex; justify-content:space-between; gap:8px; font-size:13px;"><span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(l.base)}</span><span class="num">${formatBRL(l.v)}</span></div>
+        <div style="font-size:11px; color:var(--text-secondary); margin:2px 0 7px;">${esc(cardMeta(l.cid).name)} · parcela ${l.x}/${l.y} · faltam ${formatBRL((l.y - l.x) * l.v)}</div>
+        <div style="display:flex; gap:8px;">${chip(i, 'loan', 'Empréstimo', l.k === 'loan', '#E3D6A0')}${chip(i, 'purchase', 'Compra', l.k === 'purchase', 'var(--emerald-soft)')}</div></div>`).join('');
+      window._instList = list;
+      document.getElementById('card-modal-body').innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><div class="brand-title">Parcelados: empréstimo ou compra?</div><button class="icon-circle-btn" onclick="closeModal('card-modal')">✕</button></div>
+        <div style="font-size:11.5px; color:var(--text-secondary); margin-top:4px; line-height:1.5;">O app sugeriu pelo nome do lançamento. Toque para corrigir; as dívidas se reorganizam sozinhas.</div>
+        <div class="glass-card" style="margin-top:10px; display:flex; justify-content:space-between; font-size:12.5px;"><div>Empréstimos<br><span class="num" style="font-size:15px; color:#E3D6A0;">${formatBRL(sum('loan'))}</span><br><span style="font-size:10.5px; color:var(--text-secondary);">${formatBRL(mon('loan'))}/mês</span></div><div style="text-align:right;">Compras<br><span class="num" style="font-size:15px;">${formatBRL(sum('purchase'))}</span><br><span style="font-size:10.5px; color:var(--text-secondary);">${formatBRL(mon('purchase'))}/mês</span></div></div>
+        <div class="glass-card" style="margin-top:8px;">${rows || '<span style="font-size:12px; color:var(--text-secondary);">Nenhum parcelado encontrado nos lançamentos importados.</span>'}</div>`;
+      openModal('card-modal');
+    }
+    function setInstKind(i, k) {
+      const l = (window._instList || [])[i]; if (!l) return;
+      try { takeSnapshot('Antes de reclassificar parcelado', true); } catch (e) {}
+      state.instKind = state.instKind || {}; state.instKind[l.cid + '|' + l.base] = k;
+      buildCardDebts(l.cid, state.transactions.filter(t => t.card === l.cid)); saveState(); renderAll();
+      const body = document.getElementById('card-modal-body'), y = body ? body.scrollTop : 0; openInstKinds(); if (body) body.scrollTop = y;
+    }
+    const _renderAllBase4 = renderAll;
+    renderAll = function () {
+      if (!state._bkV3) { state._bkV3 = 1; try { (state.bankTx || []).forEach(t => { Object.assign(t, classifyBankTx(t)); }); saveState(); } catch (e) {} }
+      if (!state._shV) { state._shV = 1; state.incomes = state.incomes || []; if (!state.incomes.some(x => /shirlei/i.test(x.name))) { state.incomes.push({ id: Date.now(), name: 'Shirlei (mensal)', val: 550, day: 30 }); saveState(); } }
+      if (!state._v38) { state._v38 = 1; state.incomes = (state.incomes || []).filter(x => !/sal[aá]rio/i.test(x.name)); state.incomes.unshift({ id: Date.now(), name: 'Salário líquido (sem horas extras, com auxílio creche de R$ 730)', val: 4800, day: 27 });
+        state.debts = state.debts || [];
+        if (!state.debts.some(d => /carro atual/i.test(d.name))) state.debts.push({ id: Date.now() + 1, name: 'Carro atual (Aymoré) · vender até janeiro', total: 4495, paid: 0, rate: 0, parcela: 4495, rem: 1, due: 0, kind: 'financiamento', est: true });
+        if (!state.debts.some(d => /carro novo/i.test(d.name))) state.debts.push({ id: Date.now() + 2, name: 'Carro novo', total: 3210 * 48, paid: 0, rate: 0, parcela: 3210, rem: 48, start: '2027-02', due: 0, kind: 'financiamento', est: true });
+        if (!state.debts.some(d => /escola/i.test(d.name))) state.debts.push({ id: Date.now() + 3, name: 'Dívida da escola', total: 45000, paid: 0, rate: 0, parcela: 0, due: 0, kind: 'escola', est: true });
+        saveState(); }
+      if (!state._v39) { state._v39 = 1; state.debts = (state.debts || []).filter(d => !/carro atual/i.test(d.name));
+        state.debts.push({ id: Date.now() + 11, name: 'BYD Dolphin Plus (Santander) · à venda', total: 141102.75, paid: 0, rate: 1.52, parcela: 4495.05, n: 60, rem: 43, due: 26, kind: 'financiamento', until: '2027-01', sale: { fipe: 145150, quit: 141102.75 } }); saveState(); }
+      if (!state._v40) { state._v40 = 1; state.debts = (state.debts || []).filter(d => !/^carro novo/i.test(d.name));
+        state.debts.push({ id: Date.now() + 21, name: 'BYD Dolphin Plus cinza 2024 (Bradesco Financiamentos)', total: 129136.23, paid: 0, rate: 1.37, parcela: 3210.31, n: 60, rem: 60, start: '2027-01', due: 2, kind: 'financiamento' }); saveState(); }
+      if (!state._v41) { state._v41 = 1; (state.debts || []).forEach(d => { if (d.kind === 'escola') { d.name = 'Dívida da escola · no nome da ex, pendente'; d.est = false; d.pending = true; } }); saveState(); }
+      if (!state._v42) { state._v42 = 1; state.incomes = state.incomes || []; if (!state.incomes.some(x => /uber/i.test(x.name))) state.incomes.push({ id: Date.now() + 31, name: 'Uber (meta: ~12h por semana, já sem energia)', val: 2000, day: 0 }); saveState(); }
+      if (!state._v43) { state._v43 = 1; (state.incomes || []).forEach(x => { if (/uber/i.test(x.name)) { x.name = 'Uber (meta: ~54h/mês × R$ 45 já sem energia)'; x.val = 2400; } }); saveState(); }
+      if (!state._v44) { state._v44 = 1; (state.incomes || []).forEach(x => { if (/uber/i.test(x.name)) { x.months = Object.assign({}, x.months, { '2027-01': 1620, '2027-02': 1890, '2027-10': 2430, '2027-11': 2430, '2027-12': 2430 }); x.val = 2160; x.name = 'Uber (~54h/mês: jan R$ 30/h, fev R$ 35/h, mar–set R$ 40/h, out–dez R$ 45/h)'; } }); saveState(); }
+      if (!state._v45) { state._v45 = 1; const nm = { ultravioletblack: 'Nubank Ultravioleta', passaivisagold: 'Passaí Visa Gold', itau7123: 'Itaú Infinite', bradesco8652: 'Bradesco Infinite', carrefour: 'Carrefour', picpay: 'PicPay', santander: 'Santander', mercadopago: 'Mercado Pago', xp: 'XP' }; ensureCards && ensureCards(); Object.keys(nm).forEach(k => { if (state.cardsX && state.cardsX[k]) state.cardsX[k].name = nm[k]; }); state._instV = 0; saveState(); }
+      if (!state._v50) { state._v50 = 1; ensureCards && ensureCards(); const cl = { ultravioletblack: 7, mercadopago: 5, bradesco8652: 21 }; Object.keys(cl).forEach(k => { const c = (state.cardsX || {})[k]; if (c && !c.close) c.close = cl[k]; }); saveState(); }
+      if (!state._instV) { state._instV = 1; try { cardIds().forEach(cid => buildCardDebts(cid, state.transactions.filter(t => t.card === cid))); saveState(); } catch (e) {} }
+      _renderAllBase4();
+      const el = document.getElementById('debts-list'); if (el && !el.querySelector('#btn-inst') && (state.transactions || []).some(t => t.card)) el.insertAdjacentHTML('beforeend', '<button id="btn-inst" class="btn-ghost" style="width:100%;" onclick="openInstKinds()">Classificar parcelados: empréstimo × compra</button>');
+    };
+
+    // ===================== PLANO (linguagem simples) =====================
+    const YEL = '#E3D6A0';
+    const pmt = (B, r, n) => B > 0 ? B * r / (1 - Math.pow(1 + r, -n)) : 0;
+    function cardRole(cid) { const o = (state.cardRole || {})[cid]; if (o) return o; return cid === 'bradesco8652' ? 'dia' : cid === 'itau7123' ? 'reserva' : 'zerar'; }
+    function planData() {
+      const H = 12, now = new Date(), lab = k => new Date(now.getFullYear(), now.getMonth() + 1 + k, 1).toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' }).replace('. de ', '/').replace('.', '');
+      const loanM = Array(H).fill(0), buyM = Array(H).fill(0), endCard = {};
+      cardIds().forEach(cid => instGroups(state.transactions.filter(t => t.card === cid)).filter(g => g.x < g.y).forEach(g => {
+        const left = g.y - g.x, isL = kindOfInst(cid, g.base) === 'loan';
+        for (let k = 0; k < Math.min(left, H); k++) (isL ? loanM : buyM)[k] += g.v;
+        endCard[cid] = Math.max(endCard[cid] || 0, left);
+      }));
+      const loanEnd = loanM.findIndex(v => v < 1);
+      const inc = (state.incomes || []).reduce((t, x) => t + (+x.val || 0), 0);
+      const tx = state.bankTx || [], mons = [...new Set(tx.map(t => t.iso.slice(0, 7)))].sort().reverse().slice(1, 4);
+      const avgOf = f => mons.length ? tx.filter(t => mons.includes(t.iso.slice(0, 7)) && f(t)).reduce((a, t) => a + Math.abs(t.val), 0) / mons.length : 0;
+      const pagfor = avgOf(t => /PagFor/.test(t.cat || ''));
+      const conta = avgOf(t => t.kind === 'expense' && t.val < 0);
+      const cartao = state.transactions.filter(t => t.card && t.val > 0 && !parseInst(t.desc) && !/atraso|saldo|cr[eé]dito de|pagamento|juros|iof|encargo|estorno|anuidade|multa/i.test(t.desc)).reduce((a, t) => a + t.val, 0);
+      const custoAuto = Math.round((conta + cartao) / 50) * 50, custo = state.custoVida > 0 ? state.custoVida : custoAuto;
+      const pess = state.debts.filter(d => !d.auto && d.kind !== 'consignado' && isLoan(d));
+      const kOf = iso => { if (!iso) return 0; const [y, m] = iso.split('-').map(Number); return (y - now.getFullYear()) * 12 + (m - 1) - (now.getMonth() + 1); };
+      const pessM = Array(H).fill(0).map((_, k) => pess.reduce((t, d) => { const st = kOf(d.start), ks = k - Math.max(0, st); return t + (k >= st && (d.rem == null || d.rem > ks) && (!d.until || k <= kOf(d.until)) ? (d.parcela || 0) : 0); }, 0));
+      const entra = inc + pagfor;
+      const ovr = Array(H).fill(0).map((_, k) => (state.incomes || []).reduce((t, x) => { const d = new Date(now.getFullYear(), now.getMonth() + 1 + k, 1), key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); return t + (x.months && x.months[key] != null ? x.months[key] - (+x.val || 0) : 0); }, 0));
+      const base = Array(H).fill(0).map((_, k) => entra + ovr[k] - custo - loanM[k] - buyM[k] - pessM[k]);
+      const sim = B => { const p = pmt(B, 0.0199, 48); let c = B, min = Infinity; const m = base.map(v => { c += v - p; min = Math.min(min, c); return v - p; }); return { p, min, m }; };
+      let falta = 0, acc = 0; base.forEach(v => { acc += v; falta = Math.min(falta, acc); });
+      let B = 0; while (B < 80000 && sim(B).min < 0) B += 500; B = Math.ceil(B / 1000) * 1000;
+      const S = sim(B);
+      const bon = state.bonus || { val: 52000, month: '2027-03', est: true };
+      const bk = (() => { const [y, m] = bon.month.split('-').map(Number), n = new Date(); return (y - n.getFullYear()) * 12 + (m - 1) - (n.getMonth() + 1); })();
+      let ac = 0, ponte = 0; base.forEach((v, k) => { if (k < bk) { ac += v; ponte = Math.min(ponte, ac); } });
+      let after = 0, ac2 = 0; const le = loanM.findIndex(v => v < 1); base.forEach((v, k) => { if (k >= bk && (le < 0 || k < le)) { ac2 += v + (k > bk ? pessM[k] : 0); after = Math.min(after, ac2); } });
+      const loansJ = state.debts.filter(d => !d.auto && isLoan(d)).map(d => ({ d, saldo: d.total - d.paid }));
+      const alloc = []; let cx = bon.val;
+      const take = (label, v, sub, d) => { if (v <= 0 || cx <= 0) return; const u = Math.min(v, cx); alloc.push({ label, v: u, sub, part: u < v - 1, d }); cx -= u; };
+      take('Quitar o que você pegou para chegar até o bônus', -ponte, '');
+      take('Separar o caixa até os cartões zerarem', -after, 'Deixe aplicado num CDB de liquidez diária e tire só nos meses amarelos.');
+      loansJ.filter(x => x.d.kind !== 'consignado' && x.d.kind !== 'financiamento' && x.d.kind !== 'escola').sort((a, b) => (b.d.rate || 0) - (a.d.rate || 0)).forEach(x => take('Quitar ' + x.d.name, x.saldo, (x.d.rate || 0) + '% ao mês · libera ' + formatBRL(x.d.parcela || 0) + '/mês', x.d));
+      loansJ.filter(x => x.d.kind === 'consignado' && x.saldo < 15000).sort((a, b) => a.saldo - b.saldo).forEach(x => take('Quitar ' + x.d.name, x.saldo, 'libera ' + formatBRL(x.d.parcela || 0) + '/mês no salário e devolve margem', x.d));
+      if (cx > 0) alloc.push({ label: 'Reserva de emergência', v: cx, sub: 'O que sobrar fica guardado. É ela que te tira do cartão na próxima emergência.' });
+      const debtCard = state.debts.filter(d => d.cardLoan).reduce((t, d) => t + d.total - d.paid, 0);
+      const debtBuy = state.debts.filter(d => d.auto && !d.cardLoan).reduce((t, d) => t + d.total - d.paid, 0);
+      const freed = alloc.filter(a => a.d && !a.part).reduce((t, a) => t + (a.d.parcela || 0), 0);
+      const planBase = base.map((v, k) => bon.val > 0 && k > bk ? v + freed : v);
+      const carSale = state.debts.find(d => d.sale);
+      const others = state.debts.filter(d => !d.auto && !d.sale && (d.kind === 'financiamento' || d.kind === 'escola'));
+      const debtJuros = state.debts.filter(d => !d.auto && !d.sale && d.kind !== 'financiamento' && d.kind !== 'escola').reduce((t, d) => t + d.total - d.paid, 0);
+      const pessEnd = Math.max(0, ...pess.map(d => d.rem || 0));
+      const fixo = P_after(planBase, loanM); return { planBase, ovr, freed, others, carSale, fixo, bon, bk, ponte: -ponte, alloc, H, lab, loanM, buyM, pessM, entra, inc, pagfor, custo, custoAuto, conta, cartao, base, falta: -falta, B, S, loanEnd, endCard, debtCard, debtBuy, debtJuros, pessEnd, pess };
+    }
+    function P_after(base, loanM) { const e = loanM.findIndex(v => v < 1); if (e < 0 || e >= base.length) return 0; const r = base.slice(e); return r.reduce((a, b) => a + b, 0) / r.length; }
+    function monthName(k) { const n = new Date(); return new Date(n.getFullYear(), n.getMonth() + 1 + k, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }); }
+    function editCusto() {
+      const P = planData(), v = prompt('Quanto você gasta para viver por mês (mercado, contas, gasolina, filhos, compras à vista no cartão)?\nEstimativa do app: ' + formatBRL(P.custoAuto) + '\n\nDeixe vazio para usar a estimativa.', state.custoVida || '');
+      if (v === null) return; state.custoVida = parseFloat(String(v).replace(/\./g, '').replace(',', '.')) || 0; saveState(); renderAll();
+    }
+    function editBonus() {
+      const b = state.bonus || { val: 52000, month: '2027-03', est: true };
+      const v = prompt('Valor LÍQUIDO do bônus (o que cai na conta). R$ 70 mil bruto como PLR dá perto de R$ 54 mil; como bônus comum, perto de R$ 50 mil.\n\nDeixe 0 para tirar o bônus do plano.', b.val); if (v === null) return;
+      const m = prompt('Mês em que cai (AAAA-MM):', b.month); if (m === null) return;
+      state.bonus = { val: parseFloat(String(v).replace(/\./g, '').replace(',', '.')) || 0, month: /^\d{4}-\d{2}$/.test(m) ? m : b.month, est: false }; saveState(); renderAll();
+    }
+    function cycleRole(cid) { const order = ['dia', 'reserva', 'zerar']; state.cardRole = state.cardRole || {}; state.cardRole[cid] = order[(order.indexOf(cardRole(cid)) + 1) % 3]; saveState(); renderAll(); }
+    function renderPlano() {
+      const el = document.getElementById('plano-panel'); if (!el) return;
+      if (!cardIds().length && !state.debts.length) { el.innerHTML = ''; return; }
+      const P = planData(), f = formatBRL, k0 = v => f(Math.round(v / 10) * 10).replace(',00', '');
+      const sec = (t, body, extra = '') => `<div class="glass-card" ${extra}><div class="micro-label">${t}</div>${body}</div>`;
+      const det = (t, body) => `<details class="glass-card"><summary style="list-style:none; cursor:pointer; display:flex; justify-content:space-between; font-size:13.5px;"><span>${t}</span><span style="color:var(--text-secondary);">⌄</span></summary><div style="margin-top:6px;">${body}</div></details>`;
+      const fim = P.loanEnd < 0 ? 'mais de um ano' : monthName(Math.max(0, P.loanEnd - 1));
+      const jan = P.base[0];
+      // 1. manchete
+      const hero = `<div class="glass-card">
+        <div class="micro-label">Plano de dívidas</div>
+        <div style="font-size:21px; line-height:1.3; margin-top:6px; font-weight:500;">Os empréstimos dos cartões terminam em <span style="color:var(--emerald-soft);">${fim}</span>.</div>
+        <div style="font-size:13px; color:var(--text-secondary); margin-top:8px; line-height:1.55;">Desde que você <b style="color:var(--text-primary);">não pegue nenhum novo</b>. ${P.fixo < 0 ? `Mas atenção: <b style="color:${YEL};">mesmo depois disso o mês não fecha</b>, faltam cerca de ${k0(-P.fixo)} todo mês. O bônus paga o passado; o mês a mês precisa de um ajuste fixo.` : 'Até lá o aperto é de caixa: as parcelas dos cartões passam da sua renda. Depois, ' + (P.fixo > 0 ? 'sobram cerca de ' + k0(P.fixo) + ' por mês.' : 'o mês fica no zero.')}</div>
+</div></div>`;
+      // 2. meses
+      const mx = Math.max(...P.planBase.map(Math.abs), 1);
+      const bars = P.planBase.map((v, k) => `<div style="display:flex; align-items:center; gap:8px; font-size:11.5px;"><span style="width:44px; color:var(--text-secondary);">${P.lab(k)}</span>
+        <div style="flex:1; display:flex; ${v < 0 ? 'justify-content:flex-end;' : ''} position:relative; height:14px;"><div style="position:absolute; left:50%; top:0; bottom:0; width:1px; background:rgba(255,255,255,.15);"></div>
+        <div style="width:50%; display:flex; justify-content:flex-end;">${v < 0 ? `<div style="height:14px; border-radius:4px 0 0 4px; width:${Math.abs(v) / mx * 100}%; background:${YEL};"></div>` : ''}</div>
+        <div style="width:50%;">${v >= 0 ? `<div style="height:14px; border-radius:0 4px 4px 0; width:${v / mx * 100}%; background:var(--emerald-soft);"></div>` : ''}</div></div>
+        <span class="num" style="width:62px; text-align:right; color:${v < 0 ? YEL : 'var(--text-secondary)'};">${v < 0 ? '−' : '+'}${k0(Math.abs(v)).replace('R$', '').trim()}</span></div>`).join('');
+      const meses = sec('Próximos meses', `<div style="display:flex; flex-direction:column; gap:6px; margin-top:10px;">${bars}</div>
+        <div style="font-size:12px; color:var(--text-secondary); margin-top:10px; line-height:1.5;">Amarelo = falta dinheiro no mês. ${P.bon && P.bon.val > 0 ? 'Até ' + P.lab(Math.max(0, P.bk - 1)) + ' quem cobre é a ponte; depois, o caixa guardado do bônus. A partir de ' + P.lab(Math.min(P.bk + 1, 11)) + ' os empréstimos pessoais já estão quitados.' : 'Somando os meses, faltam ' + f(P.falta) + '.'}</div>
+        <button onclick="editCusto()" style="all:unset; cursor:pointer; margin-top:8px; font-size:11.5px; color:var(--text-secondary); text-decoration:underline;">Custo de vida usado: ${f(P.custo)}${state.custoVida ? '' : ' (estimado)'} · ajustar</button>`);
+      // 3. o que fazer
+      const step = (n, t, d, col) => `<details style="border-top:1px solid rgba(255,255,255,.06);"><summary style="list-style:none; cursor:pointer; display:flex; gap:12px; align-items:center; padding:12px 0;"><div style="width:24px; height:24px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; background:${col || 'rgba(255,255,255,.08)'}; color:${col ? '#0b1f17' : 'var(--text-primary)'};">${n}</div><div style="flex:1; font-size:14px; font-weight:500;">${t}</div><span style="color:var(--text-secondary);">⌄</span></summary><div style="font-size:12.5px; color:var(--text-secondary); margin:0 0 12px 36px; line-height:1.5;">${d}</div></details>`;
+      const pess1 = P.pess.slice().sort((a, b) => (b.rate || 0) - (a.rate || 0))[0];
+      const passos = sec('O que fazer · toque para abrir', `<div style="margin-top:4px;">
+        ${P.fixo < 0 ? step('!', 'Feche o mês: faltam ' + k0(-P.fixo) + ' fixos', (() => { const big = state.debts.filter(d => (d.kind === 'financiamento' || d.kind === 'escola') && !(d.rem === 1) && !d.sale).sort((a, b) => (b.parcela || 0) - (a.parcela || 0))[0]; return 'Sem isso, o cartão volta a ser usado como empréstimo. ' + (big ? 'O maior gasto fixo é ' + esc(big.name) + ' (' + f(big.parcela) + '/mês). Rever esse gasto resolve sozinho.' : 'Revise o custo de vida.'); })(), YEL) : ''}
+        ${step(1, 'Pare de pegar empréstimo no cartão', `Cada novo empurra a data de ${fim} para frente e cobra de novo a taxa da maquininha. Esse é o carrossel que mantém as faturas altas.`, YEL)}
+        ${step(2, 'Não antecipe as parcelas dos cartões', `Elas não têm juros para descontar: o custo foi cobrado quando você pegou o dinheiro. Pagar adiantado não economiza nada; só tira dinheiro do caixa.`)}
+        ${P.carSale ? (() => { const c = P.carSale, q = c.sale.quitJan || 138750, fp = c.sale.fipe, sc = [[1, 'particular, pela FIPE'], [0.95, 'particular, com desconto'], [0.85, 'para loja ou na troca']];
+          return step('🚗', 'Venda o carro antes de 26/01', `Vendendo antes do vencimento de janeiro você não paga mais uma parcela de ${f(c.parcela)}. Para quitar em janeiro faltam cerca de ${f(q)} (a valor presente). A FIPE dele é ${f(fp)}.<div style="display:flex; flex-direction:column; gap:5px; margin-top:8px;">${sc.map(([x, l]) => { const v = fp * x - q; return `<div style="display:flex; justify-content:space-between; gap:8px;"><span>${l}</span><span class="num" style="color:${v < 0 ? YEL : 'var(--emerald-soft)'};">${v < 0 ? 'você põe ' + f(-v) : 'sobra ' + f(v)}</span></div>`; }).join('')}</div><div style="margin-top:6px;">Na venda particular, o comprador paga a quitação direto ao Santander e a diferença a você; só entregue o documento depois do dinheiro compensado. Evite repasse "de gaveta".</div>`, YEL); })() : ''}
+        ${P.bon && P.bon.val > 0 ? step(3, 'Até o bônus: falta ' + f(P.ponte), `Use o 13º e o saldo da conta primeiro. Se não fechar, pegue um <b style="color:var(--text-primary);">crédito pessoal curto</b> no app do Bradesco, não no cartão: o pessoal você quita em ${monthName(P.bk)} com desconto dos juros que faltam; a taxa da maquininha do cartão não volta.`, YEL)
+          + step(4, 'Quando o bônus cair (' + f(P.bon.val) + (P.bon.est ? ' líquido estimado' : '') + ')', `<div style="display:flex; flex-direction:column; gap:8px; margin-top:6px;">${P.alloc.map((a, i) => `<div style="display:flex; justify-content:space-between; gap:8px;"><div style="min-width:0;"><div style="color:var(--text-primary); font-size:13px;">${String.fromCharCode(97 + i)}) ${esc(a.label)}${a.part ? ' (parte)' : ''}</div>${a.sub ? `<div style="font-size:11px;">${a.sub}</div>` : ''}</div><span class="num" style="flex-shrink:0; color:var(--text-primary);">${f(a.v)}</span></div>`).join('')}</div><div style="font-size:11px; margin-top:8px;">Valores de quitação a valor presente: o banco desconta os juros que faltam e dá o número exato na hora.</div><button onclick="editBonus()" style="all:unset; cursor:pointer; margin-top:8px; font-size:11.5px; text-decoration:underline;">Ajustar valor ou mês do bônus</button>`) : ''}
+        ${!(P.bon && P.bon.val > 0) && P.falta > 0 ? step(3, 'Tape o buraco uma vez só, com crédito barato', `Em vez de girar os cartões, um único empréstimo de cerca de <b style="color:var(--text-primary);">${f(P.B)}</b> cobre todos os meses amarelos, já contando a parcela dele (~${f(P.S.p)}/mês em 48x, descontado do salário). A opção mais barata hoje é o <b style="color:var(--text-primary);">consignado CLT com garantia do FGTS</b>, com juros limitados a 1,99% ao mês, feito na Carteira de Trabalho Digital ou no app do banco; lá aparece quanto de margem você ainda tem. Use o 13º para diminuir esse valor.`) : ''}
+        ${step(P.bon && P.bon.val > 0 ? 5 : P.falta > 0 ? 4 : 3, 'Quando os cartões zerarem, ataque os empréstimos pessoais', pess1 ? `Os ${f(P.entra - P.base[0] > 0 ? P.loanM[0] : 0)} por mês que hoje vão para os cartões ficam livres. ${P.bon && P.bon.val > 0 ? 'Use para amortizar o consignado grande (·8411): cada pagamento extra corta parcelas do fim.' : 'Primeiro alvo: ' + esc(pess1.name) + ' (' + pess1.rate + '% ao mês), o mais caro.'}` : 'Use o dinheiro liberado para montar uma reserva.').replace('Quando os cartões zerarem, ataque os empréstimos pessoais', P.bon && P.bon.val > 0 ? 'Quando os cartões zerarem, ataque o consignado grande' : 'Quando os cartões zerarem, ataque os empréstimos pessoais')}
+      </div>`);
+      // 4. cartões
+      const roleTxt = { dia: ['Dia a dia', 'var(--emerald-soft)'], reserva: ['Reserva: não usar', '#9FB8D6'], zerar: ['Deixar zerar e cancelar', YEL] };
+      let livreT = 0;
+      const crows = cardIds().map(cid => { const n = cardNums(cid), r = cardRole(cid), livre = Math.max(0, n.avail || 0); livreT += livre; const z = P.endCard[cid];
+        return { r, html: `<div onclick="cycleRole('${cid}')" style="cursor:pointer; display:flex; justify-content:space-between; gap:8px; padding:10px 0; border-top:1px solid rgba(255,255,255,.06);">
+          <div style="min-width:0;"><div style="font-size:13.5px;">${esc(n.m.name)}</div><div style="font-size:11px; color:var(--text-secondary); margin-top:2px;">${z ? 'parcelas até ' + monthName(z - 1) : 'sem parcelas'}${n.m.due ? ' · vence dia ' + n.m.due : ''}</div></div>
+          <div style="text-align:right; flex-shrink:0;"><div style="font-size:10.5px; padding:2px 8px; border-radius:20px; border:1px solid ${roleTxt[r][1]}; color:${roleTxt[r][1]}; display:inline-block;">${roleTxt[r][0]}</div><div class="num" style="font-size:11.5px; color:var(--text-secondary); margin-top:3px;">${f(livre)} livre${n.m.availBank == null ? '*' : ''}</div></div></div>` }; });
+      const ord = { dia: 0, reserva: 1, zerar: 2 };
+      const cartoes = det('Papel de cada cartão', `<div style="font-size:12.5px; color:var(--text-secondary); margin:6px 0 4px; line-height:1.5;">Um cartão para o mês todo, um guardado para emergência e os outros só terminam o que já têm. Toque para mudar o papel.</div>
+        ${crows.sort((a, b) => ord[a.r] - ord[b.r]).map(x => x.html).join('')}
+        <div style="display:flex; justify-content:space-between; padding-top:10px; border-top:1px solid rgba(255,255,255,.1); font-size:13px;"><span>Limite livre somado</span><span class="num">${f(livreT)}</span></div>
+        <div style="font-size:10.5px; color:var(--text-secondary); margin-top:4px;">* estimado pela fatura e parcelas; os outros vêm do banco.</div>`);
+      // 5. o que você deve, por tipo
+      const tipos = det('O que você deve, por tipo', `<div style="display:flex; flex-direction:column; gap:8px; margin-top:10px; font-size:13px;">
+        <div style="display:flex; justify-content:space-between;"><span>Empréstimos e consignados <span style="color:var(--text-secondary); font-size:11px;">· têm juros</span></span><span class="num">${f(P.debtJuros)}</span></div>
+        <div style="display:flex; justify-content:space-between;"><span>Empréstimos nos cartões <span style="color:var(--text-secondary); font-size:11px;">· custo já pago</span></span><span class="num">${f(P.debtCard)}</span></div>
+        <div style="display:flex; justify-content:space-between;"><span>Compras parceladas</span><span class="num">${f(P.debtBuy)}</span></div>
+        ${P.others.map(d => `<div style="display:flex; justify-content:space-between;"><span>${esc(d.name)}${d.est ? ' <span style="color:var(--text-secondary); font-size:11px;">· estimado</span>' : ''}</span><span class="num">${f(d.total - d.paid)}</span></div>`).join('')}
+        ${P.carSale ? `<div style="display:flex; justify-content:space-between;"><span>Carro à venda <span style="color:var(--text-secondary); font-size:11px;">· sai quando vender</span></span><span class="num">${f(P.carSale.total - P.carSale.paid)}</span></div>` : ''}</div>
+        <div style="font-size:11px; color:var(--text-secondary); margin-top:8px;">Os 4 consignados (Crédito do Trabalhador) saem direto do salário e não entram no mês a mês acima.</div>`);
+      window._panorama = meses;
+      el.innerHTML = hero + passos + cartoes + tipos;
+    }
+    const _renderAllBase5 = renderAll;
+    renderAll = function () { _renderAllBase5(); try { renderPlano(); } catch (e) { console.warn('plano', e); } };
+
+    // ===== Aba Mês, em linguagem simples =====
+    function renderMes() {
+      const el = document.getElementById('mes-panel'); if (!el) return;
+      const P = planData(), f = formatBRL, YEL = '#E3D6A0', k0 = v => f(Math.round(v / 10) * 10).replace(',00', '');
+      const now = new Date(), nk = new Date(now.getFullYear(), now.getMonth() + 1, 1), key = nk.getFullYear() + '-' + String(nk.getMonth() + 1).padStart(2, '0');
+      const incs = (state.incomes || []).map(x => [x.name.replace(/\s*\(.*\)\s*/, ''), x.months && x.months[key] != null ? x.months[key] : +x.val || 0]);
+      if (P.pagfor) incs.push(['Reembolso de estacionamento', P.pagfor]);
+      const entra = incs.reduce((t, x) => t + x[1], 0);
+      const m0 = d => { const st = d.start ? new Date(+d.start.slice(0, 4), +d.start.slice(5, 7) - 1, 1) : null, un = d.until ? new Date(+d.until.slice(0, 4), +d.until.slice(5, 7), 0) : null; return (!st || nk >= st) && (!un || nk <= un) ? (d.parcela || 0) : 0; };
+      const carros = P.pess.filter(d => d.kind === 'financiamento').reduce((t, d) => t + m0(d), 0), empr = P.pess.filter(d => d.kind !== 'financiamento').reduce((t, d) => t + m0(d), 0);
+      const sai = [['Parcelas dos empréstimos nos cartões', P.loanM[0]], ['Compras parceladas', P.buyM[0]], ['Carros', carros], ['Empréstimos pessoais', empr], ['Custo de vida (mercado, contas, cartão do dia a dia)', P.custo]].filter(x => x[1] > 0.5);
+      const saiT = sai.reduce((t, x) => t + x[1], 0), res = entra - saiT;
+      const line = (n, v, c) => `<div style="display:flex; justify-content:space-between; gap:10px; font-size:13px; padding:4px 0;"><span style="color:var(--text-secondary);">${esc(n)}</span><span class="num" style="flex-shrink:0; ${c ? 'color:' + c : ''}">${f(v)}</span></div>`;
+      const lab = nk.toLocaleDateString('pt-BR', { month: 'long' });
+      const resumo = `<div class="glass-card">
+        <div class="micro-label">Como fecha ${lab}</div>
+        <div style="font-size:22px; font-weight:500; margin-top:6px; color:${res < 0 ? YEL : 'var(--emerald-soft)'};">${res < 0 ? 'Faltam ' : 'Sobram '}${k0(Math.abs(res))}</div>
+        <details style="margin-top:10px;"><summary style="list-style:none; cursor:pointer; display:flex; justify-content:space-between; font-size:13px; padding:4px 0;"><span>Entra</span><span class="num">${f(entra)} ⌄</span></summary>${incs.map(x => line(x[0], x[1])).join('')}</details>
+        <details><summary style="list-style:none; cursor:pointer; display:flex; justify-content:space-between; font-size:13px; padding:4px 0;"><span>Sai</span><span class="num">${f(saiT)} ⌄</span></summary>${sai.map(x => line(x[0], x[1])).join('')}</details>
+        <div style="font-size:11px; color:var(--text-secondary); margin-top:8px;">Consignados já vêm descontados do salário.</div></div>`;
+      // vencimentos nos próximos 35 dias
+      const items = [], today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const nextDate = day => { let d = new Date(today.getFullYear(), today.getMonth(), day); if (d < today) d = new Date(today.getFullYear(), today.getMonth() + 1, day); return d; };
+      cardIds().forEach(cid => { const n = cardNums(cid); if (n.bill > 0 && n.m.due) items.push({ d: nextDate(n.m.due), t: 'Fatura ' + n.m.name, v: n.bill }); });
+      state.debts.filter(d => !d.auto && d.kind !== 'consignado' && d.due && d.parcela > 0).forEach(d => { const dt = nextDate(d.due); if (d.start) { const [y, m] = d.start.split('-').map(Number); if (dt < new Date(y, m - 1, 1)) { const s2 = new Date(y, m - 1, d.due); if ((s2 - today) / 864e5 <= 35) items.push({ d: s2, t: d.name, v: d.parcela }); return; } } if (d.until) { const [y, m] = d.until.split('-').map(Number); if (dt > new Date(y, m, 0)) return; } items.push({ d: dt, t: d.name, v: d.parcela }); });
+      (state.incomes || []).filter(x => x.day > 0).forEach(x => items.push({ d: nextDate(x.day), t: x.name.replace(/\s*\(.*\)\s*/, ''), v: +x.val || 0, in: true }));
+      const list = items.filter(x => (x.d - today) / 864e5 <= 35).sort((a, b) => a.d - b.d).map(x => `<div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-top:1px solid rgba(255,255,255,.06); font-size:13px;">
+        <span style="display:flex; gap:10px; min-width:0;"><span class="num" style="width:38px; flex-shrink:0; color:var(--text-secondary);">${String(x.d.getDate()).padStart(2, '0')}/${String(x.d.getMonth() + 1).padStart(2, '0')}</span><span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(x.t)}</span></span>
+        <span class="num" style="flex-shrink:0; color:${x.in ? 'var(--emerald-soft)' : 'var(--text-primary)'};">${x.in ? '+ ' : ''}${f(x.v)}</span></div>`).join('');
+      const venc = `<div class="glass-card"><div class="micro-label">Próximos vencimentos</div><div style="margin-top:6px;">${list || '<div style="font-size:12.5px; color:var(--text-secondary);">Nada nos próximos dias.</div>'}</div></div>`;
+      el.innerHTML = resumo + venc + (window._panorama || '');
+    }
+    const _renderAllBase6 = renderAll;
+    renderAll = function () { _renderAllBase6(); try { renderMes(); } catch (e) { console.warn('mes', e); } };
     const _renderAllBase3 = renderAll;
     renderAll = function () { _renderAllBase3(); const el = document.getElementById('saldo-panel'); if (el && (state.bankTx || []).length && !el.querySelector('#btn-extrato')) el.insertAdjacentHTML('beforeend', '<button id="btn-extrato" class="btn-ghost" style="margin-top:10px; width:100%;" onclick="openBankTx()">Ver extrato e categorias</button>'); };
 
@@ -1956,15 +2188,7 @@
     }
 
     // Parcelas restantes viram uma dívida automática por cartão (usa o total futuro da própria fatura quando existe)
-    function syncInstallmentDebt(cardId, items, declared) {
-      const m = cardMeta(cardId); let remaining = 0, monthly = 0, n = 0;
-      instGroups(items).forEach(g => { remaining += (g.y - g.x) * g.v; if (g.x < g.y) { monthly += g.v; n++; } });
-      if (declared > 0) remaining = declared;
-      remaining = Math.round(remaining * 100) / 100;
-      state.debts = state.debts.filter(d => d.id !== m.debtId);
-      if (remaining > 0) state.debts.push({ id: m.debtId, name: `Parcelado ${m.name}${n ? ' (' + n + ' compras)' : ''}`, total: remaining, paid: 0, rate: 0, parcela: Math.round(monthly * 100) / 100, due: 0, auto: true });
-      return { remaining };
-    }
+    function syncInstallmentDebt(cardId, items, declared) { return buildCardDebts(cardId, items, declared); }
 
     function confirmExtractedImport() {
       const toImport = extractedQueue.filter(x => x.selected && !isPaymentLine(x.desc));
@@ -2182,9 +2406,10 @@
       renderSaldos(); renderComp(); renderInicio(); renderManualAccts();
 
       const totalOrig = state.debts.reduce((a, b) => a + b.total, 0);
-      const totalPaid = state.debts.reduce((a, b) => a + b.paid, 0);
-      const remaining = Math.max(0, totalOrig - totalPaid);
-      const pctPaid = totalOrig > 0 ? Math.round((totalPaid / totalOrig) * 100) : 100;
+      const remaining = Math.max(0, totalOrig - state.debts.reduce((a, b) => a + b.paid, 0));
+      // Já quitado: pagamentos registrados + parcelas já pagas (contrato: n − faltam) × parcela
+      const totalPaid = state.debts.reduce((a, b) => a + (b.paid || 0) + (b.n && b.rem != null && b.n > b.rem ? (b.n - b.rem) * (b.parcela || 0) : 0), 0);
+      const pctPaid = (remaining + totalPaid) > 0 ? Math.round((totalPaid / (remaining + totalPaid)) * 100) : 100;
 
       document.getElementById('debt-total-display').textContent = formatBRL(remaining);
       document.getElementById('debt-paid-display').textContent = formatBRL(totalPaid);
@@ -2268,7 +2493,8 @@
         <div style="display:flex; justify-content:space-between; align-items:baseline;"><span class="micro-label">${title}</span><span class="num" style="font-size:12px; color:var(--text-secondary);">${formatBRL(arr.reduce((t, d) => t + d.total - d.paid, 0))}</span></div>
         <div style="margin-top:6px;">${arr.map(d => row(d, d === first)).join('')}</div>
         ${sub ? `<div style="font-size:11px; color:var(--text-secondary); padding:6px 0 10px;">${sub}</div>` : ''}</div>` : '';
-      document.getElementById('debts-list').innerHTML = (group('Consignados e empréstimos', loans, 'Toque numa dívida para ver as parcelas, editar ou excluir.') + group('Cartões e outras dívidas', other, '')) ||
+      const cLoans = other.filter(d => d.cardLoan), cBuys = other.filter(d => d.auto && !d.cardLoan), rest = other.filter(d => !d.cardLoan && !d.auto);
+      document.getElementById('debts-list').innerHTML = (group('Consignados e empréstimos', loans, 'Toque numa dívida para ver as parcelas, editar ou excluir.') + group('Empréstimos no cartão', cLoans, 'Dinheiro que entrou na conta e foi parcelado no cartão.') + group('Compras parceladas (normais)', cBuys, 'Compras do dia a dia parceladas. Entram no total, mas não são crédito tomado.') + group('Outras dívidas', rest, '')) ||
         '<div class="glass-card" style="font-size:13px; color:var(--text-secondary); line-height:1.5;">Nenhuma dívida cadastrada ainda. Sincronize os bancos, importe um contrato ou adicione manualmente abaixo.</div>';
 
       document.getElementById('joao-logs-list').innerHTML = state.joaoLogs.map(l => `
@@ -2331,7 +2557,7 @@
 
       if (state.apiKey) {
         document.getElementById('gemini-api-key').value = state.apiKey;
-        document.getElementById('ai-reader-status').textContent = 'Leitor local + Gemini';
+        const ars = document.getElementById('ai-reader-status'); if (ars) ars.textContent = 'Leitor local + Gemini';
       }
       recalculateMandalaScores();
     }
@@ -2429,7 +2655,7 @@
     function delCard(id) {
       if (!confirm('Excluir este cartão e os lançamentos dele?')) return;
       const m = cardMeta(id);
-      state.debts = state.debts.filter(d => d.id !== m.debtId);
+      state.debts = state.debts.filter(d => d.id !== m.debtId && d.id !== m.debtId + 500000);
       state.transactions = state.transactions.filter(t => t.card !== id);
       if (state.cardBills) delete state.cardBills[id];
       delete state.cardsX[id]; saveState(); closeModal('card-modal'); renderAll();
@@ -2463,7 +2689,7 @@
     const getBills = () => Object.assign({}, state.cardBills || {});
     function cardNums(id) {
       const m = cardMeta(id), bill = getBills()[id] || 0;
-      const d = state.debts.find(x => x.id === cardMeta(id).debtId), parc = d ? d.total - d.paid : 0;
+      const parc = state.debts.filter(x => x.id === cardMeta(id).debtId || x.id === cardMeta(id).debtId + 500000).reduce((t, d) => t + d.total - d.paid, 0);
       return { m, bill, parc, used: bill + parc, avail: m.availBank != null ? m.availBank : m.limit - bill - parc };
     }
     const dd = n => n ? 'dia ' + String(n).padStart(2, '0') : '—';
@@ -2560,25 +2786,35 @@
           <div class="num metric-val" style="margin-top:4px;">${formatBRL(total)}</div></div>
           <div style="font-size:10.5px; color:var(--text-secondary); text-align:right; line-height:1.5;">${accts.length} conta(s)<br>${last ? new Date(last).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}</div>
         </div>
-        <div style="margin-top:10px;">${rows}</div>
+        <button onclick="toggleSaldoRows()" style="all:unset; cursor:pointer; display:flex; align-items:center; justify-content:space-between; width:100%; margin-top:10px; padding:8px 0 2px; font-size:12px; color:var(--text-secondary);"><span>${banks.length} banco(s)</span><span style="font-size:14px; transition:transform .25s; transform:rotate(${window._saldoOpen ? 180 : 0}deg);">⌄</span></button>
+        <div style="overflow:hidden; transition:max-height .3s ease; max-height:${window._saldoOpen ? 1200 : 0}px;">${rows}</div>
       </div>`;
     }
+    function toggleSaldoRows() { window._saldoOpen = !window._saldoOpen; renderSaldos(); const el = document.getElementById('saldo-panel'); if (el && (state.bankTx || []).length && !el.querySelector('#btn-extrato')) el.insertAdjacentHTML('beforeend', '<button id="btn-extrato" class="btn-ghost" style="margin-top:10px; width:100%;" onclick="openBankTx()">Ver extrato e categorias</button>'); }
     function loanSchedule(d) {
       const saldo = Math.max(0, (d.total || 0) - (d.paid || 0)), par = d.parcela > 0 ? d.parcela : 0;
       const rem = d.rem || (par ? Math.ceil(saldo / par) : 0), sched = [];
       for (let k = 0; k < rem && k < 120 && par; k++) sched.push(Math.min(par, Math.round((saldo - par * k) * 100) / 100));
       return { saldo, par, rem, sched };
     }
-    function isLoan(d) { return !d.auto && (d.kind === 'consignado' || d.kind === 'emprestimo' || d.src === 'pluggy' || !!d.orig); }
+    function isLoan(d) { return !d.auto && (d.kind === 'consignado' || d.kind === 'emprestimo' || d.kind === 'financiamento' || d.kind === 'escola' || d.src === 'pluggy' || !!d.orig); }
     function finNums() {
       const c = compromissos(), tenho = (state.bankAccts || []).reduce((t, a) => t + (a.balance || 0), 0);
       const divida = state.debts.reduce((t, d) => t + Math.max(0, (d.total || 0) - (d.paid || 0)), 0);
       return { tenho, este: c.este, sobra: tenho - c.este, divida, comp: c };
     }
     function renderInicio() {
-      const n = finNums(), set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = formatBRL(v); };
-      set('dash-tenho', n.tenho); set('dash-mes', n.este); set('dash-sobra', n.sobra);
-      const so = document.getElementById('dash-sobra'); if (so) so.style.color = n.sobra < 0 ? 'var(--rose-soft)' : 'var(--text-primary)';
+      const el = document.getElementById('dash-fin'); if (!el) return;
+      let P; try { P = planData(); } catch (e) { return; }
+      const f = formatBRL, k0 = v => f(Math.round(v / 10) * 10).replace(',00', ''), YEL = '#E3D6A0';
+      const tenho = (state.bankAccts || []).reduce((t, a) => t + (a.balance || 0), 0), r = P.base[0];
+      const fim = P.loanEnd < 0 ? '' : monthName(Math.max(0, P.loanEnd - 1));
+      el.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><span class="micro-label">Dinheiro</span><span style="color:var(--text-secondary);">›</span></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px;">
+          <div><div class="micro-label" style="font-size:9.5px;">Tenho nas contas</div><div class="num" style="font-size:20px; margin-top:3px;">${f(tenho)}</div></div>
+          <div><div class="micro-label" style="font-size:9.5px;">${P.lab(0)} fecha com</div><div class="num" style="font-size:20px; margin-top:3px; color:${r < 0 ? YEL : 'var(--emerald-soft)'};">${r < 0 ? '−' : '+'}${k0(Math.abs(r))}</div></div>
+        </div>
+        ${fim ? `<div style="font-size:12.5px; color:var(--text-secondary); margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.07); line-height:1.5;">Empréstimos dos cartões acabam em <b style="color:var(--text-primary);">${fim}</b> se você não pegar nenhum novo.</div>` : ''}`;
     }
     function goFin() { switchTab('financas', document.querySelectorAll('.dock-item')[1]); }
     function compromissos() {
