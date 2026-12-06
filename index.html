@@ -1136,7 +1136,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <div>
           <div class="brand-title">Configurações & App</div>
-          <div class="brand-sub">Offline-first, Ícone Jade & Backup · v51</div>
+          <div class="brand-sub">Offline-first, Ícone Jade & Backup · v52</div>
         </div>
         <button class="icon-circle-btn" onclick="closeModal('settings-modal')">✕</button>
       </div>
@@ -1915,6 +1915,8 @@
       if (!state._v44) { state._v44 = 1; (state.incomes || []).forEach(x => { if (/uber/i.test(x.name)) { x.months = Object.assign({}, x.months, { '2027-01': 1620, '2027-02': 1890, '2027-10': 2430, '2027-11': 2430, '2027-12': 2430 }); x.val = 2160; x.name = 'Uber (~54h/mês: jan R$ 30/h, fev R$ 35/h, mar–set R$ 40/h, out–dez R$ 45/h)'; } }); saveState(); }
       if (!state._v45) { state._v45 = 1; const nm = { ultravioletblack: 'Nubank Ultravioleta', passaivisagold: 'Passaí Visa Gold', itau7123: 'Itaú Infinite', bradesco8652: 'Bradesco Infinite', carrefour: 'Carrefour', picpay: 'PicPay', santander: 'Santander', mercadopago: 'Mercado Pago', xp: 'XP' }; ensureCards && ensureCards(); Object.keys(nm).forEach(k => { if (state.cardsX && state.cardsX[k]) state.cardsX[k].name = nm[k]; }); state._instV = 0; saveState(); }
       if (!state._v50) { state._v50 = 1; ensureCards && ensureCards(); const cl = { ultravioletblack: 7, mercadopago: 5, bradesco8652: 21 }; Object.keys(cl).forEach(k => { const c = (state.cardsX || {})[k]; if (c && !c.close) c.close = cl[k]; }); saveState(); }
+      if (!state._v52) { state._v52 = 1; try { const p = state.pluggy = state.pluggy || {}; const ids = new Set(p.items || []); let cid = ''; getSnaps().forEach(sn => { try { const d = JSON.parse(sn.data); ((d.pluggy || {}).items || []).forEach(x => ids.add(x)); if (!cid && d.pluggy && d.pluggy.clientId) cid = d.pluggy.clientId; if (!p.proxy && d.pluggy && d.pluggy.proxy) p.proxy = d.pluggy.proxy; } catch (e) {} }); p.items = [...ids]; if (cid && cid !== p.clientId && !(p.items || []).length) p.clientId = cid; } catch (e) {}
+        const cb = state.cardBills = state.cardBills || {}; if (cb.mercadopago === 1022.21) cb.mercadopago = 2333.43; if (cb.ultravioletblack === 2647.65) cb.ultravioletblack = 3516.86; saveState(); }
       if (!state._instV) { state._instV = 1; try { cardIds().forEach(cid => buildCardDebts(cid, state.transactions.filter(t => t.card === cid))); saveState(); } catch (e) {} }
       _renderAllBase4();
       const el = document.getElementById('debts-list'); if (el && !el.querySelector('#btn-inst') && (state.transactions || []).some(t => t.card)) el.insertAdjacentHTML('beforeend', '<button id="btn-inst" class="btn-ghost" style="width:100%;" onclick="openInstKinds()">Classificar parcelados: empréstimo × compra</button>');
@@ -3520,7 +3522,7 @@ ESTRATÉGIA ESCOLHIDA: ${state.debtStrategy === 'avalanche' ? 'Avalanche (maior 
           state = { ...defaultState, ...JSON.parse(e.target.result) };
           // as chaves não vão no backup: mantém as que já estão neste aparelho
           if (old.apiKey && !state.apiKey) state.apiKey = old.apiKey;
-          if (old.pluggy && old.pluggy.clientSecret) { state.pluggy = state.pluggy || {}; state.pluggy.clientSecret = old.pluggy.clientSecret; }
+          if (old.pluggy) { const op = old.pluggy, np = state.pluggy = state.pluggy || {}; if (op.clientSecret) np.clientSecret = op.clientSecret; if (op.clientId) np.clientId = op.clientId; if (op.proxy) np.proxy = op.proxy; np.items = [...new Set([...(op.items || []), ...(np.items || [])])]; }
           saveState();
           renderAll();
           showToast('Backup restaurado: ' + Object.keys(state.cardsX || {}).length + ' cartões, ' + (state.debts || []).length + ' dívidas');

@@ -1,4 +1,4 @@
-const V = 'jade-os-v2-51';
+const V = 'jade-os-v2-52';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
