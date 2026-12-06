@@ -1142,7 +1142,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <div>
           <div class="brand-title">Configurações & App</div>
-          <div class="brand-sub">Offline-first, Ícone Jade & Backup · v26</div>
+          <div class="brand-sub">Offline-first, Ícone Jade & Backup · v28</div>
         </div>
         <button class="icon-circle-btn" onclick="closeModal('settings-modal')">✕</button>
       </div>
@@ -2434,7 +2434,7 @@
       if (state.cardBills) delete state.cardBills[id];
       delete state.cardsX[id]; saveState(); closeModal('card-modal'); renderAll();
     }
-    const BANKS = [['Carrefour', /banco csf|fatura mensal cart[aã]o|carrefour/i], ['Nubank', /nubank|nu pagamentos|ultravioleta/i], ['Mercado Pago', /mercado\s*pago|mercado\s*livre/i], ['PicPay', /picpay/i], ['Bradesco', /bradesco|nanquim|aeternum/i], ['Itaú', /ita[uú]|uniclass|personnalit/i], ['Inter', /banco inter/i], ['C6 Bank', /c6 bank/i], ['Santander', /santander/i], ['Banco do Brasil', /banco do brasil|ourocard/i], ['Caixa', /caixa econ/i], ['BTG', /btg pactual/i]];
+    const BANKS = [['Carrefour', /banco csf|fatura mensal cart[aã]o|carrefour/i], ['Passai Visa Gold', /fic ita[uú] cbd|ita[uú] cbd|pass[aá]i/i], ['Nubank', /nubank|nu pagamentos|ultravioleta/i], ['Mercado Pago', /mercado\s*pago|mercado\s*livre/i], ['PicPay', /picpay/i], ['Bradesco', /bradesco|nanquim|aeternum/i], ['Itaú', /ita[uú]|uniclass|personnalit/i], ['Inter', /banco inter/i], ['C6 Bank', /c6 bank/i], ['Santander', /santander/i], ['Banco do Brasil', /banco do brasil|ourocard/i], ['Caixa', /caixa econ/i], ['BTG', /btg pactual/i]];
     function detectCard(text, name) {
       const head = name + ' ' + text.slice(0, 3000), b = BANKS.find(([, re]) => re.test(head));
       if (!b) return null;
@@ -2743,7 +2743,7 @@
           ${kv('Fatura atual', formatBRL(bill))}${kv('Vencimento', dd(m.due))}${kv('Fechamento', dd(m.close))}${kv('Limite', formatBRL(m.limit))}
           ${kv('Parcelas futuras', formatBRL(parc))}${kv('Limite disponível', formatBRL(avail), avail < 0 ? 'var(--rose-soft)' : 'var(--emerald-soft)')}
         </div>
-        ${sec('Lançamentos do cartão (' + tx.length + ') · total ' + formatBRL(total))}
+        ${sec('Lançamentos importados (' + tx.length + ') · soma ' + formatBRL(total) + (Math.abs(total - bill) > 0.01 ? ' · diferente da fatura atual (já paga ou em aberto)' : ''))}
         <div class="glass-card" style="display:flex; flex-direction:column; gap:6px;">${tx.map(t => { const p = parseInst(t.desc); return `<div style="display:flex; justify-content:space-between; gap:8px; font-size:12.5px;"><span style="min-width:0;"><span style="color:var(--text-secondary);">${t.date}</span> ${p ? p.base : t.desc}${p ? ` <span style="font-size:10.5px; color:var(--text-secondary);">${p.x}/${p.y}</span>` : ''}</span><span class="num" style="white-space:nowrap; color:${t.type === 'income' ? 'var(--emerald-soft)' : 'inherit'};">${t.type === 'income' ? '+' : ''}${formatBRL(t.val)}</span></div>`; }).join('') || '<div style="font-size:12px; color:var(--text-secondary);">Sem lançamentos. Importe a fatura na aba Bancos.</div>'}</div>
         ${sec('Projeção das próximas faturas (só parcelas)')}
         <div class="glass-card" style="display:flex; flex-direction:column; gap:7px;">${proj.map(p => `<div style="display:flex; align-items:center; gap:8px; font-size:12.5px;"><span style="width:46px; white-space:nowrap;">${p.lab}</span><div style="flex:1; height:6px; border-radius:6px; background:rgba(255,255,255,.08);"><div style="width:${p.v / mx * 100}%; height:100%; border-radius:6px; background:var(--emerald-soft);"></div></div><span class="num">${formatBRL(p.v)}</span></div>`).join('') || '<div style="font-size:12px; color:var(--text-secondary);">Sem parcelas ativas. Importe a fatura deste cartão.</div>'}</div>
