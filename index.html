@@ -1142,7 +1142,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <div>
           <div class="brand-title">Configurações & App</div>
-          <div class="brand-sub">Offline-first, Ícone Jade & Backup · v28</div>
+          <div class="brand-sub">Offline-first, Ícone Jade & Backup · v29</div>
         </div>
         <button class="icon-circle-btn" onclick="closeModal('settings-modal')">✕</button>
       </div>
@@ -2868,6 +2868,11 @@
         const v = (t.type === 'CREDIT' ? -1 : 1) * Math.abs(t.amount || 0);
         return { date: ds(t).slice(8, 10) + '/' + ds(t).slice(5, 7), iso: ds(t), desc, val: v };
       }).filter(x => x.val !== 0 && !isPaymentLine(x.desc));
+      // A API às vezes não traz lançamentos (ex.: Passaí). Se já há dados importados do PDF/prints, eles não são apagados.
+      if (!items.length && state.transactions.some(t => t.card === id && t.src !== 'pluggy')) {
+        state.cardBills = state.cardBills || {}; if (cur) state.cardBills[id] = cur.totalAmount;
+        sum.cards++; plL('  ' + m.name + ': a API não trouxe lançamentos; mantendo os importados do PDF · limite ' + formatBRL(m.limit)); return;
+      }
       const bill = cur ? cur.totalAmount : Math.round(items.reduce((t, x) => t + x.val, 0) * 100) / 100;
       state.cardBills = state.cardBills || {}; state.cardBills[id] = bill;
       state.transactions = state.transactions.filter(t => t.card !== id);
