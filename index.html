@@ -1136,7 +1136,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <div>
           <div class="brand-title">Configurações & App</div>
-          <div class="brand-sub">Offline-first, Ícone Jade & Backup · v52</div>
+          <div class="brand-sub">Offline-first, Ícone Jade & Backup · v61</div>
         </div>
         <button class="icon-circle-btn" onclick="closeModal('settings-modal')">✕</button>
       </div>
@@ -1917,6 +1917,22 @@
       if (!state._v50) { state._v50 = 1; ensureCards && ensureCards(); const cl = { ultravioletblack: 7, mercadopago: 5, bradesco8652: 21 }; Object.keys(cl).forEach(k => { const c = (state.cardsX || {})[k]; if (c && !c.close) c.close = cl[k]; }); saveState(); }
       if (!state._v52) { state._v52 = 1; try { const p = state.pluggy = state.pluggy || {}; const ids = new Set(p.items || []); let cid = ''; getSnaps().forEach(sn => { try { const d = JSON.parse(sn.data); ((d.pluggy || {}).items || []).forEach(x => ids.add(x)); if (!cid && d.pluggy && d.pluggy.clientId) cid = d.pluggy.clientId; if (!p.proxy && d.pluggy && d.pluggy.proxy) p.proxy = d.pluggy.proxy; } catch (e) {} }); p.items = [...ids]; if (cid && cid !== p.clientId && !(p.items || []).length) p.clientId = cid; } catch (e) {}
         const cb = state.cardBills = state.cardBills || {}; if (cb.mercadopago === 1022.21) cb.mercadopago = 2333.43; if (cb.ultravioletblack === 2647.65) cb.ultravioletblack = 3516.86; saveState(); }
+      if (!state._v53) { state._v53 = 1; if (!state.bonus || state.bonus.est) state.bonus = { val: 75000, month: '2027-03', est: false }; saveState(); }
+      if (!state._v56) { state._v56 = 1; if (!(state.planItems || []).length) state.planItems = [
+          { id: 1, tipo: 'sai', name: 'Escola: sua parte da mensalidade', val: 2290, from: '2027-01', to: '' },
+          { id: 2, tipo: 'sai', name: 'Convênio Amil (sua metade)', val: 850, from: '2027-01', to: '' },
+          { id: 3, tipo: 'sai', name: 'Seguro do carro novo', val: 450, from: '2027-01', to: '' },
+          { id: 4, tipo: 'sai', name: 'Seguro do carro atual (até vender)', val: 650, from: '2027-01', to: '2027-01' },
+          { id: 5, tipo: 'sai', name: 'IPVA 2027 do carro novo (5x)', val: 1112, from: '2027-01', to: '2027-05' },
+          { id: 6, tipo: 'entra', name: 'Ajuste: gastar R$ 500 a menos', val: 500, from: '2027-03', to: '' },
+          { id: 7, tipo: 'entra', name: 'Ajuste: Uber a mais (~3 h por semana)', val: 500, from: '2027-03', to: '' },
+          { id: 8, tipo: 'entra', name: 'PLR de setembro', val: 9000, from: '2027-09', to: '2027-09' }];
+        state.planCfg = Object.assign({ taxa: 5, quitarPessoais: false }, state.planCfg || {}); saveState(); }
+      if (!state._v59) { state._v59 = 1;
+        (state.incomes || []).forEach(x => { if (/sal[aá]rio/i.test(x.name)) { x.name = 'Salário (antes dos consignados)'; x.val = 6832.11; x.note = 'Salário: bruto ~R$ 8.742 (ordenado 4.184 + gratificação 3.828 + auxílio creche 730) − INSS ~923 − IR ~884 − sindicato 105 = R$ 6.832; os consignados (R$ 2.032) saem em Sai.'; } });
+        const hol = { '8411': 1493.54, '3626': 249.18, '0623': 230.26, '7295': 59.13 };
+        (state.debts || []).forEach(d => { if (d.kind === 'consignado') Object.keys(hol).forEach(k => { if (d.name.includes(k)) d.parcela = hol[k]; }); });
+        saveState(); }
       if (!state._instV) { state._instV = 1; try { cardIds().forEach(cid => buildCardDebts(cid, state.transactions.filter(t => t.card === cid))); saveState(); } catch (e) {} }
       _renderAllBase4();
       const el = document.getElementById('debts-list'); if (el && !el.querySelector('#btn-inst') && (state.transactions || []).some(t => t.card)) el.insertAdjacentHTML('beforeend', '<button id="btn-inst" class="btn-ghost" style="width:100%;" onclick="openInstKinds()">Classificar parcelados: empréstimo × compra</button>');
@@ -1945,9 +1961,13 @@
       const pess = state.debts.filter(d => !d.auto && d.kind !== 'consignado' && isLoan(d));
       const kOf = iso => { if (!iso) return 0; const [y, m] = iso.split('-').map(Number); return (y - now.getFullYear()) * 12 + (m - 1) - (now.getMonth() + 1); };
       const pessM = Array(H).fill(0).map((_, k) => pess.reduce((t, d) => { const st = kOf(d.start), ks = k - Math.max(0, st); return t + (k >= st && (d.rem == null || d.rem > ks) && (!d.until || k <= kOf(d.until)) ? (d.parcela || 0) : 0); }, 0));
+      const consD = state.debts.filter(d => !d.auto && d.kind === 'consignado');
+      const consM = Array(H).fill(0).map((_, k) => consD.reduce((t, d) => t + (d.rem == null || d.rem > k ? (d.parcela || 0) : 0), 0));
       const entra = inc + pagfor;
       const ovr = Array(H).fill(0).map((_, k) => (state.incomes || []).reduce((t, x) => { const d = new Date(now.getFullYear(), now.getMonth() + 1 + k, 1), key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); return t + (x.months && x.months[key] != null ? x.months[key] - (+x.val || 0) : 0); }, 0));
-      const base = Array(H).fill(0).map((_, k) => entra + ovr[k] - custo - loanM[k] - buyM[k] - pessM[k]);
+      const mkey = k => { const d = new Date(now.getFullYear(), now.getMonth() + 1 + k, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+      const itemM = (k, tipo) => (state.planItems || []).filter(it => it.tipo === tipo && (+it.val || 0) && (!it.from || mkey(k) >= it.from) && (!it.to || mkey(k) <= it.to)).reduce((t, it) => t + (+it.val || 0), 0);
+      const base = Array(H).fill(0).map((_, k) => entra + ovr[k] + itemM(k, 'entra') - custo - itemM(k, 'sai') - loanM[k] - buyM[k] - pessM[k] - consM[k]);
       const sim = B => { const p = pmt(B, 0.0199, 48); let c = B, min = Infinity; const m = base.map(v => { c += v - p; min = Math.min(min, c); return v - p; }); return { p, min, m }; };
       let falta = 0, acc = 0; base.forEach(v => { acc += v; falta = Math.min(falta, acc); });
       let B = 0; while (B < 80000 && sim(B).min < 0) B += 500; B = Math.ceil(B / 1000) * 1000;
@@ -1955,26 +1975,30 @@
       const bon = state.bonus || { val: 52000, month: '2027-03', est: true };
       const bk = (() => { const [y, m] = bon.month.split('-').map(Number), n = new Date(); return (y - n.getFullYear()) * 12 + (m - 1) - (n.getMonth() + 1); })();
       let ac = 0, ponte = 0; base.forEach((v, k) => { if (k < bk) { ac += v; ponte = Math.min(ponte, ac); } });
-      let after = 0, ac2 = 0; const le = loanM.findIndex(v => v < 1); base.forEach((v, k) => { if (k >= bk && (le < 0 || k < le)) { ac2 += v + (k > bk ? pessM[k] : 0); after = Math.min(after, ac2); } });
-      const loansJ = state.debts.filter(d => !d.auto && isLoan(d)).map(d => ({ d, saldo: d.total - d.paid }));
+      let after = 0, ac2 = 0; const le = loanM.findIndex(v => v < 1); const pessOnly = k => pess.filter(d => d.kind !== 'financiamento' && d.kind !== 'escola').reduce((t, d) => t + (d.rem > k ? (d.parcela || 0) : 0), 0); base.forEach((v, k) => { if (k >= bk && (le < 0 || k < le)) { ac2 += v + (k > bk ? pessOnly(k) : 0); after = Math.min(after, ac2); } });
+      const loansJ = state.debts.filter(d => !d.auto && isLoan(d)).map(d => ({ d, saldo: pvOf(d) }));
+      const cfg = state.planCfg || {}, taxa = (cfg.taxa != null ? +cfg.taxa : 5) / 100, quitarP = !!cfg.quitarPessoais;
+      const pessQ = loansJ.filter(x => x.d.kind !== 'consignado' && x.d.kind !== 'financiamento' && x.d.kind !== 'escola');
       const alloc = []; let cx = bon.val;
       const take = (label, v, sub, d) => { if (v <= 0 || cx <= 0) return; const u = Math.min(v, cx); alloc.push({ label, v: u, sub, part: u < v - 1, d }); cx -= u; };
-      take('Quitar o que você pegou para chegar até o bônus', -ponte, '');
-      take('Separar o caixa até os cartões zerarem', -after, 'Deixe aplicado num CDB de liquidez diária e tire só nos meses amarelos.');
-      loansJ.filter(x => x.d.kind !== 'consignado' && x.d.kind !== 'financiamento' && x.d.kind !== 'escola').sort((a, b) => (b.d.rate || 0) - (a.d.rate || 0)).forEach(x => take('Quitar ' + x.d.name, x.saldo, (x.d.rate || 0) + '% ao mês · libera ' + formatBRL(x.d.parcela || 0) + '/mês', x.d));
-      loansJ.filter(x => x.d.kind === 'consignado' && x.saldo < 15000).sort((a, b) => a.saldo - b.saldo).forEach(x => take('Quitar ' + x.d.name, x.saldo, 'libera ' + formatBRL(x.d.parcela || 0) + '/mês no salário e devolve margem', x.d));
-      if (cx > 0) alloc.push({ label: 'Reserva de emergência', v: cx, sub: 'O que sobrar fica guardado. É ela que te tira do cartão na próxima emergência.' });
+      take('Pagar a ponte nos cartões (com ' + Math.round(taxa * 100) + '% de taxa)', -ponte * (1 + taxa), '');
+      if (quitarP) pessQ.sort((a, b) => (b.d.rate || 0) - (a.d.rate || 0)).forEach(x => take('Quitar ' + x.d.name, x.saldo, (x.d.rate || 0) + '% ao mês · libera ' + formatBRL(x.d.parcela || 0) + '/mês', x.d));
+      (state.debts || []).filter(d => d.kind === 'escola' && d.acordo > 0).forEach(d => take('Acordo da escola', d.acordo, 'À vista, com a rematrícula garantida por escrito.', d));
+      if (cx > 0) alloc.push({ label: 'Guardar o resto num CDB com liquidez diária', v: cx, sub: 'Tire só o que faltar em cada mês.' });
       const debtCard = state.debts.filter(d => d.cardLoan).reduce((t, d) => t + d.total - d.paid, 0);
       const debtBuy = state.debts.filter(d => d.auto && !d.cardLoan).reduce((t, d) => t + d.total - d.paid, 0);
       const freed = alloc.filter(a => a.d && !a.part).reduce((t, a) => t + (a.d.parcela || 0), 0);
       const planBase = base.map((v, k) => bon.val > 0 && k > bk ? v + freed : v);
+      const paidNow = alloc.filter(a => a.d).reduce((t, a) => t + a.v, 0);
+      let cash = 0; const caixa = planBase.map((v, k) => { cash += v; if (bon.val > 0 && k === bk) cash += bon.val - (-ponte) * taxa - paidNow; return cash; });
       const carSale = state.debts.find(d => d.sale);
       const others = state.debts.filter(d => !d.auto && !d.sale && (d.kind === 'financiamento' || d.kind === 'escola'));
       const debtJuros = state.debts.filter(d => !d.auto && !d.sale && d.kind !== 'financiamento' && d.kind !== 'escola').reduce((t, d) => t + d.total - d.paid, 0);
       const pessEnd = Math.max(0, ...pess.map(d => d.rem || 0));
-      const fixo = P_after(planBase, loanM); return { planBase, ovr, freed, others, carSale, fixo, bon, bk, ponte: -ponte, alloc, H, lab, loanM, buyM, pessM, entra, inc, pagfor, custo, custoAuto, conta, cartao, base, falta: -falta, B, S, loanEnd, endCard, debtCard, debtBuy, debtJuros, pessEnd, pess };
+      const fixo = P_after(planBase, loanM); return { consM, consD, caixa, taxa, quitarP, mkey, planBase, ovr, freed, others, carSale, fixo, bon, bk, ponte: -ponte, alloc, H, lab, loanM, buyM, pessM, entra, inc, pagfor, custo, custoAuto, conta, cartao, base, falta: -falta, B, S, loanEnd, endCard, debtCard, debtBuy, debtJuros, pessEnd, pess };
     }
     function P_after(base, loanM) { const e = loanM.findIndex(v => v < 1); if (e < 0 || e >= base.length) return 0; const r = base.slice(e); return r.reduce((a, b) => a + b, 0) / r.length; }
+    function pvOf(d) { const n = d.rem, r = (d.rate || 0) / 100, p = d.parcela || 0; if (d.auto || !n || !p) return Math.max(0, d.total - d.paid); return r > 0 ? p * (1 - Math.pow(1 + r, -n)) / r : p * n; }
     function monthName(k) { const n = new Date(); return new Date(n.getFullYear(), n.getMonth() + 1 + k, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }); }
     function editCusto() {
       const P = planData(), v = prompt('Quanto você gasta para viver por mês (mercado, contas, gasolina, filhos, compras à vista no cartão)?\nEstimativa do app: ' + formatBRL(P.custoAuto) + '\n\nDeixe vazio para usar a estimativa.', state.custoVida || '');
@@ -2001,16 +2025,36 @@
         <div style="font-size:21px; line-height:1.3; margin-top:6px; font-weight:500;">Os empréstimos dos cartões terminam em <span style="color:var(--emerald-soft);">${fim}</span>.</div>
         <div style="font-size:13px; color:var(--text-secondary); margin-top:8px; line-height:1.55;">Desde que você <b style="color:var(--text-primary);">não pegue nenhum novo</b>. ${P.fixo < 0 ? `Mas atenção: <b style="color:${YEL};">mesmo depois disso o mês não fecha</b>, faltam cerca de ${k0(-P.fixo)} todo mês. O bônus paga o passado; o mês a mês precisa de um ajuste fixo.` : 'Até lá o aperto é de caixa: as parcelas dos cartões passam da sua renda. Depois, ' + (P.fixo > 0 ? 'sobram cerca de ' + k0(P.fixo) + ' por mês.' : 'o mês fica no zero.')}</div>
 </div></div>`;
-      // 2. meses
-      const mx = Math.max(...P.planBase.map(Math.abs), 1);
-      const bars = P.planBase.map((v, k) => `<div style="display:flex; align-items:center; gap:8px; font-size:11.5px;"><span style="width:44px; color:var(--text-secondary);">${P.lab(k)}</span>
-        <div style="flex:1; display:flex; ${v < 0 ? 'justify-content:flex-end;' : ''} position:relative; height:14px;"><div style="position:absolute; left:50%; top:0; bottom:0; width:1px; background:rgba(255,255,255,.15);"></div>
-        <div style="width:50%; display:flex; justify-content:flex-end;">${v < 0 ? `<div style="height:14px; border-radius:4px 0 0 4px; width:${Math.abs(v) / mx * 100}%; background:${YEL};"></div>` : ''}</div>
-        <div style="width:50%;">${v >= 0 ? `<div style="height:14px; border-radius:0 4px 4px 0; width:${v / mx * 100}%; background:var(--emerald-soft);"></div>` : ''}</div></div>
-        <span class="num" style="width:62px; text-align:right; color:${v < 0 ? YEL : 'var(--text-secondary)'};">${v < 0 ? '−' : '+'}${k0(Math.abs(v)).replace('R$', '').trim()}</span></div>`).join('');
-      const meses = sec('Próximos meses', `<div style="display:flex; flex-direction:column; gap:6px; margin-top:10px;">${bars}</div>
-        <div style="font-size:12px; color:var(--text-secondary); margin-top:10px; line-height:1.5;">Amarelo = falta dinheiro no mês. ${P.bon && P.bon.val > 0 ? 'Até ' + P.lab(Math.max(0, P.bk - 1)) + ' quem cobre é a ponte; depois, o caixa guardado do bônus. A partir de ' + P.lab(Math.min(P.bk + 1, 11)) + ' os empréstimos pessoais já estão quitados.' : 'Somando os meses, faltam ' + f(P.falta) + '.'}</div>
-        <button onclick="editCusto()" style="all:unset; cursor:pointer; margin-top:8px; font-size:11.5px; color:var(--text-secondary); text-decoration:underline;">Custo de vida usado: ${f(P.custo)}${state.custoVida ? '' : ' (estimado)'} · ajustar</button>`);
+      // 2. meses: tabela simples, toque no mês para ver o detalhe
+      const itemsAt = k => (state.planItems || []).filter(it => (+it.val || 0) && (!it.from || P.mkey(k) >= it.from) && (!it.to || P.mkey(k) <= it.to));
+      const incAt = k => (state.incomes || []).map(x => [x.name.replace(/\s*\(.*\)\s*/, ''), x.months && x.months[P.mkey(k)] != null ? x.months[P.mkey(k)] : +x.val || 0]).filter(x => x[1]);
+      const carAt = k => P.pess.filter(d => d.kind === 'financiamento'), linha = (n, v, c) => `<div style="display:flex; justify-content:space-between; gap:10px; padding:3px 0;"><span style="color:var(--text-secondary);">${esc(n)}</span><span class="num" style="flex-shrink:0; ${c ? 'color:' + c : ''}">${f(v)}</span></div>`;
+      const mesRow = (k) => {
+        const isB = P.bon && P.bon.val > 0 && k === P.bk;
+        const ent = incAt(k).concat(P.pagfor ? [['Reembolso de estacionamento', P.pagfor]] : []).concat(itemsAt(k).filter(it => it.tipo === 'entra').map(it => [it.name, +it.val])).concat(isB ? [['Bônus (PLR)', P.bon.val]] : []);
+        const sai = [['Custo de vida', P.custo], ['Parcelas dos cartões', P.loanM[k] + P.buyM[k]], ['Carros e empréstimos na conta', P.pessM[k]], ['Consignados (descontados na folha)', P.consM[k]]].concat(isB && P.ponte > 0 ? [['Pagar a ponte dos cartões (com taxa)', P.ponte * (1 + P.taxa)]] : []).concat(itemsAt(k).filter(it => it.tipo === 'sai').map(it => [it.name, +it.val])).filter(x => x[1] > 0.5);
+        const e = ent.reduce((t, x) => t + x[1], 0), s2 = sai.reduce((t, x) => t + x[1], 0), r = e - s2;
+        const km = v => (Math.round(v / 100) / 10).toLocaleString('pt-BR') + ' mil', big = Math.max(e, s2, 1), over = e >= s2, wSmall = Math.min(66, (over ? s2 : e) / big * 100);
+        const cE = 'var(--emerald-soft)', cS = 'rgba(227,214,160,.85)', bgBig = over ? cE : 'rgba(227,214,160,.22)', fgBig = over ? '#0b1f17' : YEL;
+        const smallIn = wSmall >= 24;
+        return `<details style="border-top:1px solid rgba(255,255,255,.06);"><summary style="list-style:none; cursor:pointer; display:grid; grid-template-columns:44px 1fr 58px; gap:8px; align-items:center; padding:8px 0; font-size:12px;">
+          <span style="color:var(--text-secondary);">${P.lab(k).replace('/27', '').replace('/28', '')}${isB ? '<br><span style="font-size:9.5px; color:var(--emerald-soft);">bônus</span>' : ''}</span>
+          <div style="position:relative; height:26px;">
+            <div style="position:absolute; inset:0; border-radius:7px; background:${bgBig}; ${over ? '' : 'border:1px solid rgba(227,214,160,.45);'} display:flex; align-items:center; justify-content:flex-end; padding-right:8px; box-sizing:border-box;"><span class="num" style="font-size:11px; font-weight:600; color:${fgBig}; ">${over ? '' : 'sai '}${km(over ? e : s2)}</span></div>
+            <div style="position:absolute; left:0; top:3px; bottom:3px; width:${Math.max(wSmall, 2)}%; border-radius:6px; background:${over ? cS : cE}; display:flex; align-items:center; padding-left:7px; box-sizing:border-box; overflow:hidden;"><span class="num" style="color:#0b1f17; font-weight:600; font-size:11px; white-space:nowrap;">${smallIn ? (over ? 'sai ' : '') + km(over ? s2 : e) : ''}</span></div>
+            ${smallIn ? '' : `<span class="num" style="position:absolute; top:50%; left:${Math.max(wSmall, 2)}%; transform:translate(5px,-50%); font-size:11px; font-weight:600; white-space:nowrap; color:${over ? '#0b1f17' : cE};">${(over ? 'sai ' : '') + km(over ? s2 : e)}</span>`}
+          </div>
+          <span class="num" style="text-align:right; font-weight:600; color:${r < 0 ? YEL : 'var(--emerald-soft)'};">${r < 0 ? '−' : '+'}${km(Math.abs(r))}</span></summary>
+          <div style="font-size:12px; padding:0 0 10px;"><div class="micro-label" style="margin:2px 0 2px; font-size:9.5px;">Entra</div>${ent.map(x => linha(x[0], x[1], 'var(--emerald-soft)')).join('')}${(state.incomes || []).filter(x => x.note).map(x => `<div style="font-size:10.5px; color:var(--text-secondary); margin-top:2px;">${esc(x.note)}</div>`).join('')}<div class="micro-label" style="margin:8px 0 2px; font-size:9.5px;">Sai</div>${sai.map(x => linha(x[0], x[1])).join('')}</div></details>`; };
+      const MX = Math.max(1, ...P.planBase.map((_, k) => { const ent = incAt(k).reduce((t, x) => t + x[1], 0) + (P.pagfor || 0) + itemsAt(k).filter(it => it.tipo === 'entra').reduce((t, it) => t + +it.val, 0); const sa = P.custo + P.loanM[k] + P.buyM[k] + P.pessM[k] + P.consM[k] + itemsAt(k).filter(it => it.tipo === 'sai').reduce((t, it) => t + +it.val, 0); return Math.max(ent, sa); })) * 1.08;
+      const semCusto = !(P.custo > 0);
+      const r0 = (() => { const k = 0, isB = P.bon && P.bon.val > 0 && k === P.bk; const e = incAt(k).reduce((t, x) => t + x[1], 0) + (P.pagfor || 0) + itemsAt(k).filter(it => it.tipo === 'entra').reduce((t, it) => t + +it.val, 0); const sa = P.custo + P.loanM[k] + P.buyM[k] + P.pessM[k] + P.consM[k] + itemsAt(k).filter(it => it.tipo === 'sai').reduce((t, it) => t + +it.val, 0); return e - sa; })();
+      const meses = `<div class="glass-card"><div style="display:flex; justify-content:space-between; align-items:flex-end; gap:10px;"><div><div class="micro-label">Próximos meses</div><div style="font-size:12.5px; color:var(--text-secondary); margin-top:6px;">${monthName(0).replace(/ de \d{4}/, '')} fecha com</div></div><div class="num" style="font-size:24px; font-weight:500; color:${r0 < 0 ? YEL : 'var(--emerald-soft)'};">${r0 < 0 ? '−' : '+'}${k0(Math.abs(r0))}</div></div>
+        <div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">Toque num mês para ver o detalhe.</div>
+        ${semCusto ? `<button onclick="editCusto()" style="all:unset; cursor:pointer; display:block; margin-top:10px; padding:10px 12px; border-radius:12px; border:1px solid ${YEL}; color:${YEL}; font-size:12.5px;">Informe seu custo de vida (mercado, contas, gasolina) para a conta ficar certa</button>` : ''}
+        <div style="display:flex; gap:14px; margin-top:10px; font-size:11px; color:var(--text-secondary);"><span><span style="display:inline-block; width:10px; height:10px; border-radius:3px; background:var(--emerald-soft); vertical-align:-1px;"></span> o que entra</span><span><span style="display:inline-block; width:10px; height:10px; border-radius:3px; background:rgba(227,214,160,.35); border:1px solid rgba(227,214,160,.6); vertical-align:-1px;"></span> o que sai</span><span style="margin-left:auto;">sobra/falta</span></div>
+        ${P.planBase.map((_, k) => mesRow(k)).join('')}
+        ${semCusto ? '' : `<button onclick="editCusto()" style="all:unset; cursor:pointer; margin-top:8px; font-size:11.5px; color:var(--text-secondary); text-decoration:underline;">Custo de vida: ${f(P.custo)}${state.custoVida ? '' : ' (estimado pelo extrato)'} · ajustar</button>`}</div>`;
       // 3. o que fazer
       const step = (n, t, d, col) => `<details style="border-top:1px solid rgba(255,255,255,.06);"><summary style="list-style:none; cursor:pointer; display:flex; gap:12px; align-items:center; padding:12px 0;"><div style="width:24px; height:24px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; background:${col || 'rgba(255,255,255,.08)'}; color:${col ? '#0b1f17' : 'var(--text-primary)'};">${n}</div><div style="flex:1; font-size:14px; font-weight:500;">${t}</div><span style="color:var(--text-secondary);">⌄</span></summary><div style="font-size:12.5px; color:var(--text-secondary); margin:0 0 12px 36px; line-height:1.5;">${d}</div></details>`;
       const pess1 = P.pess.slice().sort((a, b) => (b.rate || 0) - (a.rate || 0))[0];
@@ -2044,9 +2088,17 @@
         <div style="display:flex; justify-content:space-between;"><span>Compras parceladas</span><span class="num">${f(P.debtBuy)}</span></div>
         ${P.others.map(d => `<div style="display:flex; justify-content:space-between;"><span>${esc(d.name)}${d.est ? ' <span style="color:var(--text-secondary); font-size:11px;">· estimado</span>' : ''}</span><span class="num">${f(d.total - d.paid)}</span></div>`).join('')}
         ${P.carSale ? `<div style="display:flex; justify-content:space-between;"><span>Carro à venda <span style="color:var(--text-secondary); font-size:11px;">· sai quando vender</span></span><span class="num">${f(P.carSale.total - P.carSale.paid)}</span></div>` : ''}</div>
-        <div style="font-size:11px; color:var(--text-secondary); margin-top:8px;">Os 4 consignados (Crédito do Trabalhador) saem direto do salário e não entram no mês a mês acima.</div>`);
+        <div style="font-size:11px; color:var(--text-secondary); margin-top:8px;">Os consignados saem direto do salário e aparecem como saída no mês a mês.</div>`);
       window._panorama = meses;
-      el.innerHTML = hero + passos + cartoes + tipos;
+      const rowsT = P.caixa.map((c, k) => { const r = P.planBase[k], pre = P.bon && P.bon.val > 0 && k < P.bk, isB = P.bon && P.bon.val > 0 && k === P.bk;
+        const cTxt = pre && c < 0 ? 'no cartão ' + k0(-c) : (c < 0 ? '−' + k0(-c) : k0(c)), cCol = c < 0 ? YEL : 'var(--text-primary)';
+        return `<tr style="border-top:1px solid rgba(255,255,255,.06);"><td style="padding:7px 0; color:var(--text-secondary);">${P.lab(k)}${isB ? ' <span style="color:var(--emerald-soft);">+ bônus</span>' : ''}</td><td class="num" style="text-align:right; color:${r < 0 ? YEL : 'var(--emerald-soft)'};">${r < 0 ? '−' : '+'}${k0(Math.abs(r)).replace('R$', '').trim()}</td><td class="num" style="text-align:right; color:${cCol}; ${c < 0 && !pre ? 'font-weight:600;' : ''}">${cTxt}</td></tr>`; }).join('');
+      const fimC = P.caixa[P.caixa.length - 1];
+      const tabela = `<div class="glass-card"><div style="display:flex; justify-content:space-between; align-items:center;"><div class="micro-label">Plano mês a mês</div><button class="btn-ghost" style="padding:6px 12px; font-size:12px;" onclick="openPlanEditor()">Ajustar o plano</button></div>
+        <div style="font-size:13px; margin-top:8px; line-height:1.5;">${fimC >= 0 ? 'Chega ao fim de ' + P.lab(P.caixa.length - 1) + ' com <b style="color:var(--emerald-soft);">' + k0(fimC) + '</b> guardados.' : 'Faltam <b style="color:' + YEL + ';">' + k0(-fimC) + '</b> até ' + P.lab(P.caixa.length - 1) + '. Ajuste o plano para fechar.'}</div>
+        <table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-top:8px;"><tr style="color:var(--text-secondary); font-size:10.5px; text-transform:uppercase; letter-spacing:.06em;"><td style="padding-bottom:4px;">Mês</td><td style="text-align:right;">Resultado</td><td style="text-align:right;">Guardado</td></tr>${rowsT}</table>
+        <div style="font-size:11px; color:var(--text-secondary); margin-top:8px;">Antes do bônus, o que falta sai do limite dos cartões (a ponte). Escola antiga fora da conta.</div></div>`;
+      el.innerHTML = hero + tabela + passos + cartoes + tipos;
     }
     const _renderAllBase5 = renderAll;
     renderAll = function () { _renderAllBase5(); try { renderPlano(); } catch (e) { console.warn('plano', e); } };
@@ -2061,7 +2113,7 @@
       const entra = incs.reduce((t, x) => t + x[1], 0);
       const m0 = d => { const st = d.start ? new Date(+d.start.slice(0, 4), +d.start.slice(5, 7) - 1, 1) : null, un = d.until ? new Date(+d.until.slice(0, 4), +d.until.slice(5, 7), 0) : null; return (!st || nk >= st) && (!un || nk <= un) ? (d.parcela || 0) : 0; };
       const carros = P.pess.filter(d => d.kind === 'financiamento').reduce((t, d) => t + m0(d), 0), empr = P.pess.filter(d => d.kind !== 'financiamento').reduce((t, d) => t + m0(d), 0);
-      const sai = [['Parcelas dos empréstimos nos cartões', P.loanM[0]], ['Compras parceladas', P.buyM[0]], ['Carros', carros], ['Empréstimos pessoais', empr], ['Custo de vida (mercado, contas, cartão do dia a dia)', P.custo]].filter(x => x[1] > 0.5);
+      const sai = [['Parcelas dos empréstimos nos cartões', P.loanM[0]], ['Compras parceladas', P.buyM[0]], ['Carros', carros], ['Empréstimos pessoais', empr], ['Consignados (descontados na folha)', P.consM[0]], ['Custo de vida (mercado, contas, cartão do dia a dia)', P.custo]].filter(x => x[1] > 0.5);
       const saiT = sai.reduce((t, x) => t + x[1], 0), res = entra - saiT;
       const line = (n, v, c) => `<div style="display:flex; justify-content:space-between; gap:10px; font-size:13px; padding:4px 0;"><span style="color:var(--text-secondary);">${esc(n)}</span><span class="num" style="flex-shrink:0; ${c ? 'color:' + c : ''}">${f(v)}</span></div>`;
       const lab = nk.toLocaleDateString('pt-BR', { month: 'long' });
@@ -2070,21 +2122,64 @@
         <div style="font-size:22px; font-weight:500; margin-top:6px; color:${res < 0 ? YEL : 'var(--emerald-soft)'};">${res < 0 ? 'Faltam ' : 'Sobram '}${k0(Math.abs(res))}</div>
         <details style="margin-top:10px;"><summary style="list-style:none; cursor:pointer; display:flex; justify-content:space-between; font-size:13px; padding:4px 0;"><span>Entra</span><span class="num">${f(entra)} ⌄</span></summary>${incs.map(x => line(x[0], x[1])).join('')}</details>
         <details><summary style="list-style:none; cursor:pointer; display:flex; justify-content:space-between; font-size:13px; padding:4px 0;"><span>Sai</span><span class="num">${f(saiT)} ⌄</span></summary>${sai.map(x => line(x[0], x[1])).join('')}</details>
-        <div style="font-size:11px; color:var(--text-secondary); margin-top:8px;">Consignados já vêm descontados do salário.</div></div>`;
+        <div style="font-size:11px; color:var(--text-secondary); margin-top:8px;">Salário mostrado antes dos consignados; eles aparecem em Sai.</div></div>`;
       // vencimentos nos próximos 35 dias
       const items = [], today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const nextDate = day => { let d = new Date(today.getFullYear(), today.getMonth(), day); if (d < today) d = new Date(today.getFullYear(), today.getMonth() + 1, day); return d; };
       cardIds().forEach(cid => { const n = cardNums(cid); if (n.bill > 0 && n.m.due) items.push({ d: nextDate(n.m.due), t: 'Fatura ' + n.m.name, v: n.bill }); });
       state.debts.filter(d => !d.auto && d.kind !== 'consignado' && d.due && d.parcela > 0).forEach(d => { const dt = nextDate(d.due); if (d.start) { const [y, m] = d.start.split('-').map(Number); if (dt < new Date(y, m - 1, 1)) { const s2 = new Date(y, m - 1, d.due); if ((s2 - today) / 864e5 <= 35) items.push({ d: s2, t: d.name, v: d.parcela }); return; } } if (d.until) { const [y, m] = d.until.split('-').map(Number); if (dt > new Date(y, m, 0)) return; } items.push({ d: dt, t: d.name, v: d.parcela }); });
-      (state.incomes || []).filter(x => x.day > 0).forEach(x => items.push({ d: nextDate(x.day), t: x.name.replace(/\s*\(.*\)\s*/, ''), v: +x.val || 0, in: true }));
+      (state.incomes || []).filter(x => x.day > 0).forEach(x => { const sal = /sal[aá]rio/i.test(x.name); items.push({ d: nextDate(x.day), t: sal ? 'Salário (líquido na conta)' : x.name.replace(/\s*\(.*\)\s*/, ''), v: (+x.val || 0) - (sal ? P.consM[0] : 0), in: true }); });
       const list = items.filter(x => (x.d - today) / 864e5 <= 35).sort((a, b) => a.d - b.d).map(x => `<div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-top:1px solid rgba(255,255,255,.06); font-size:13px;">
         <span style="display:flex; gap:10px; min-width:0;"><span class="num" style="width:38px; flex-shrink:0; color:var(--text-secondary);">${String(x.d.getDate()).padStart(2, '0')}/${String(x.d.getMonth() + 1).padStart(2, '0')}</span><span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(x.t)}</span></span>
         <span class="num" style="flex-shrink:0; color:${x.in ? 'var(--emerald-soft)' : 'var(--text-primary)'};">${x.in ? '+ ' : ''}${f(x.v)}</span></div>`).join('');
       const venc = `<div class="glass-card"><div class="micro-label">Próximos vencimentos</div><div style="margin-top:6px;">${list || '<div style="font-size:12.5px; color:var(--text-secondary);">Nada nos próximos dias.</div>'}</div></div>`;
-      el.innerHTML = resumo + venc + (window._panorama || '');
+      el.innerHTML = (window._panorama || '') + venc;
     }
     const _renderAllBase6 = renderAll;
     renderAll = function () { _renderAllBase6(); try { renderMes(); } catch (e) { console.warn('mes', e); } };
+
+    // ===== Editor do plano =====
+    function openPlanEditor() {
+      state.planItems = state.planItems || []; state.planCfg = state.planCfg || { taxa: 5, quitarPessoais: false };
+      const b = state.bonus || { val: 0, month: '2027-03' }, c = state.planCfg, esc2 = (state.debts || []).find(d => d.kind === 'escola');
+      const inp = 'background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); border-radius:10px; color:var(--text-primary); padding:8px 10px; font-size:13px; width:100%; box-sizing:border-box;';
+      const lab = t => `<div style="font-size:11px; color:var(--text-secondary); margin:10px 0 4px;">${t}</div>`;
+      const item = (it, i) => `<div style="border-top:1px solid rgba(255,255,255,.08); padding:10px 0;">
+        <div style="display:flex; gap:8px;"><select style="${inp} width:92px;" onchange="planSet(${i},'tipo',this.value)"><option value="sai" ${it.tipo === 'sai' ? 'selected' : ''}>Sai</option><option value="entra" ${it.tipo === 'entra' ? 'selected' : ''}>Entra</option></select>
+        <input style="${inp}" value="${esc(it.name || '')}" placeholder="Nome" oninput="planSet(${i},'name',this.value)"><button onclick="planDel(${i})" style="all:unset; cursor:pointer; padding:0 6px; color:var(--text-secondary);">✕</button></div>
+        <div style="margin-top:6px;"><div style="font-size:10px; color:var(--text-secondary); margin-bottom:3px;">R$ por mês</div><input type="number" inputmode="decimal" style="${inp}" value="${it.val || ''}" oninput="planSet(${i},'val',this.value)"></div>
+        <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; margin-top:6px;">
+          <div style="min-width:0;"><div style="font-size:10px; color:var(--text-secondary); margin-bottom:3px;">De</div><input type="month" style="${inp}" value="${it.from || ''}" onchange="planSet(${i},'from',this.value)"></div>
+          <div style="min-width:0;"><div style="font-size:10px; color:var(--text-secondary); margin-bottom:3px;">Até (vazio = sempre)</div><input type="month" style="${inp}" value="${it.to || ''}" onchange="planSet(${i},'to',this.value)"></div></div></div>`;
+      document.getElementById('card-modal-body').innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><div class="brand-title">Ajustar o plano</div><button class="icon-circle-btn" onclick="closePlanEditor()">✕</button></div>
+        <div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">Mude qualquer valor; o plano recalcula quando você fechar.</div>
+        <div class="glass-card" style="margin-top:12px;">
+          <div class="micro-label">Bônus e ponte</div>
+          <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px;"><div>${lab('Bônus líquido (R$)')}<input type="number" inputmode="decimal" style="${inp}" value="${b.val || ''}" oninput="planCfgSet('bonusVal',this.value)"></div><div>${lab('Mês do bônus')}<input type="month" style="${inp}" value="${b.month || ''}" onchange="planCfgSet('bonusMonth',this.value)"></div></div>
+          <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px;"><div>${lab('Taxa da ponte no cartão (%)')}<input type="number" inputmode="decimal" style="${inp}" value="${c.taxa != null ? c.taxa : 5}" oninput="planCfgSet('taxa',this.value)"></div><div>${lab('Custo de vida por mês (R$)')}<input type="number" inputmode="decimal" style="${inp}" value="${state.custoVida || ''}" placeholder="${(() => { try { return 'estimado ' + Math.round(planData().custoAuto); } catch (e) { return 'estimado'; } })()}" oninput="planCfgSet('custo',this.value)"></div></div>
+          <label style="display:flex; gap:10px; align-items:center; margin-top:12px; font-size:13px;"><input type="checkbox" ${c.quitarPessoais ? 'checked' : ''} onchange="planCfgSet('quitar',this.checked)"> Quitar os empréstimos pessoais com o bônus</label>
+          ${esc2 ? `${lab('Acordo da escola: valor à vista no mês do bônus (vazio = fora do plano)')}<input type="number" inputmode="decimal" style="${inp}" value="${esc2.acordo || ''}" oninput="planCfgSet('acordo',this.value)">` : ''}
+        </div>
+        <div class="glass-card" style="margin-top:10px;"><div class="micro-label">Entradas e gastos do plano</div>${state.planItems.map(item).join('')}
+          <div style="display:flex; gap:8px; margin-top:10px;"><button class="btn-ghost" style="flex:1;" onclick="planAdd('sai')">+ Gasto</button><button class="btn-ghost" style="flex:1;" onclick="planAdd('entra')">+ Entrada</button></div></div>
+        <button class="btn-jade" style="width:100%; margin-top:12px;" onclick="closePlanEditor()">Salvar e recalcular</button>`;
+      openModal('card-modal');
+    }
+    function planSet(i, f, v) { const it = (state.planItems || [])[i]; if (!it) return; it[f] = f === 'val' ? (parseFloat(String(v).replace(',', '.')) || 0) : v; saveState(); }
+    function planDel(i) { try { takeSnapshot('Antes de remover item do plano', true); } catch (e) {} state.planItems.splice(i, 1); saveState(); openPlanEditor(); }
+    function planAdd(tipo) { const n = new Date(); state.planItems.push({ id: Date.now(), tipo, name: '', val: 0, from: n.getFullYear() + '-' + String(n.getMonth() + 2 > 12 ? 1 : n.getMonth() + 2).padStart(2, '0'), to: '' }); saveState(); openPlanEditor(); }
+    function planCfgSet(f, v) {
+      const num = x => parseFloat(String(x).replace(',', '.')) || 0;
+      state.planCfg = state.planCfg || {}; state.bonus = state.bonus || { val: 0, month: '2027-03' };
+      if (f === 'bonusVal') { state.bonus.val = num(v); state.bonus.est = false; }
+      else if (f === 'bonusMonth') { if (v) state.bonus.month = v; }
+      else if (f === 'taxa') state.planCfg.taxa = num(v);
+      else if (f === 'custo') state.custoVida = num(v);
+      else if (f === 'quitar') state.planCfg.quitarPessoais = !!v;
+      else if (f === 'acordo') { const d = (state.debts || []).find(x => x.kind === 'escola'); if (d) d.acordo = num(v); }
+      saveState();
+    }
+    function closePlanEditor() { closeModal('card-modal'); saveState(); renderAll(); showToast('Plano recalculado'); }
     const _renderAllBase3 = renderAll;
     renderAll = function () { _renderAllBase3(); const el = document.getElementById('saldo-panel'); if (el && (state.bankTx || []).length && !el.querySelector('#btn-extrato')) el.insertAdjacentHTML('beforeend', '<button id="btn-extrato" class="btn-ghost" style="margin-top:10px; width:100%;" onclick="openBankTx()">Ver extrato e categorias</button>'); };
 
@@ -2487,6 +2582,7 @@
           <div style="display:flex; justify-content:space-between; gap:8px; margin-top:3px; font-size:11.5px; color:var(--text-secondary);">
             <span class="num">${bits || (d.est ? 'saldo estimado' : '')}</span><span class="num">${d.rate ? d.rate + '% a.m.' : ''}</span>
           </div>
+          ${d.auto ? '<div style="font-size:11px; color:var(--text-secondary); margin-top:3px;">Antecipar não dá desconto: paga só mês a mês.</div>' : (d.rate && d.rem && d.parcela && d.kind !== 'escola') ? `<div style="display:flex; justify-content:space-between; font-size:12px; margin-top:4px;"><span style="color:var(--emerald-soft);">Quitar hoje (valor presente)</span><span class="num" style="color:var(--emerald-soft);">${formatBRL(pvOf(d))}</span></div>` : ''}
           <div class="progress-track" style="margin-top:7px; height:3px;"><div class="progress-fill" style="width:${pct}%; background:rgba(255,255,255,.35);"></div></div>
         </div>`;
       };
@@ -2880,8 +2976,8 @@
         const L = loanSchedule(d), pct = d.n ? Math.round((d.n - L.rem) / d.n * 100) : 0;
         return `<div class="bank-card" onclick="openLoan('${d.id}')" style="cursor:pointer; background:${loanGrad(d)}; color:#fff;">
           <div class="card-top-row"><span class="card-brand-name">${esc(d.name)}</span><div class="card-chip"></div></div>
-          <div><div class="micro-label" style="color:rgba(255,255,255,0.68);">Saldo devedor</div>
-          <div class="num" style="font-size:22px; font-weight:500; margin-top:2px;">${formatBRL(L.saldo)}</div></div>
+          <div><div class="micro-label" style="color:rgba(255,255,255,0.68);">Para quitar hoje</div>
+          <div class="num" style="font-size:22px; font-weight:500; margin-top:2px;">${formatBRL(pvOf(d))}</div></div>
           <div style="font-size:10.5px; color:rgba(255,255,255,0.78); line-height:1.5;">Parcela ${formatBRL(L.par)} · faltam ${L.rem}${d.n ? '/' + d.n : ''}${d.due ? ' · vence dia ' + d.due : ''}
             <div style="height:5px; border-radius:6px; background:rgba(255,255,255,.2); margin-top:6px;"><div style="width:${pct}%; height:100%; border-radius:6px; background:#fff;"></div></div>
           </div>
