@@ -1136,7 +1136,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <div>
           <div class="brand-title">Configurações & App</div>
-          <div class="brand-sub">Offline-first, Ícone Jade & Backup · v50</div>
+          <div class="brand-sub">Offline-first, Ícone Jade & Backup · v51</div>
         </div>
         <button class="icon-circle-btn" onclick="closeModal('settings-modal')">✕</button>
       </div>
@@ -1165,7 +1165,7 @@
         <button class="btn-jade" onclick="exportBackupJSON()">Exportar Backup Completo (.json)</button>
         <label class="btn-ghost" style="text-align:center; cursor:pointer;">
           Restaurar Backup (.json)
-          <input type="file" accept=".json" style="display:none;" onchange="importBackupJSON(event)" />
+          <input type="file" accept="application/json,.json,text/plain,*/*" style="display:none;" onchange="importBackupJSON(event)" />
         </label>
         <button class="btn-ghost" style="color:var(--rose-soft);" onclick="resetToCleanTemplate()">Gerar Versão Base Limpa (Zerar Dados)</button>
       </div>
@@ -3523,9 +3523,9 @@ ESTRATÉGIA ESCOLHIDA: ${state.debtStrategy === 'avalanche' ? 'Avalanche (maior 
           if (old.pluggy && old.pluggy.clientSecret) { state.pluggy = state.pluggy || {}; state.pluggy.clientSecret = old.pluggy.clientSecret; }
           saveState();
           renderAll();
-          showToast('Backup restaurado com sucesso!');
+          showToast('Backup restaurado: ' + Object.keys(state.cardsX || {}).length + ' cartões, ' + (state.debts || []).length + ' dívidas');
         } catch (err) {
-          showToast('Arquivo JSON inválido');
+          showToast(!e.target.result || !String(e.target.result).trim() ? 'O arquivo veio vazio. Baixe de novo do chat.' : 'Esse arquivo não é um backup do JADE OS');
         }
       };
       reader.readAsText(file);
