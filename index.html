@@ -1142,7 +1142,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <div>
           <div class="brand-title">Configurações & App</div>
-          <div class="brand-sub">Offline-first, Ícone Jade & Backup · v24</div>
+          <div class="brand-sub">Offline-first, Ícone Jade & Backup · v26</div>
         </div>
         <button class="icon-circle-btn" onclick="closeModal('settings-modal')">✕</button>
       </div>
@@ -1492,7 +1492,9 @@
         let text = '';
         try { text = await extractPdfText(file); } catch (e) { console.warn('Leitor local falhou:', e); }
         document.getElementById('import-raw-text').value = text;
-        if (text) { detectAndSelectCard(text, file.name); window._pendingMeta = parseCardMeta(text); window._pendingFuture = declaredFuture(text); smartExtract(text, file.name); }
+        if (/Bradesco Celular/i.test(text) && /Extrato de:/i.test(text) && /Cr[ée]dito \(R\$\)/i.test(text)) { const n = importBankExtrato(text); showToast(n + ' lançamentos do extrato importados'); return; }
+        if (text) { detectAndSelectCard(text, file.name); window._pendingMeta = parseCardMeta(text); window._pendingFuture = declaredFuture(text); smartExtract(text, file.name);
+          try { const ov = issuerOverride(text); if (ov) { if (ov.items && ov.items.length) extractedQueue = ov.items.map((x, i) => ({ ...x, id: Date.now() + i })); if (ov.decl) window._declTotals = ov.decl; window._pendingMeta = Object.assign({}, window._pendingMeta || {}, ov.meta || {}); if (ov.future != null) window._pendingFuture = ov.future; } } catch (e) { console.warn(e); } }
         const bad = !extractedQueue.length || qErr(extractedQueue, window._declTotals) > 0.02;
         if (bad && hasKey()) {
           const local = extractedQueue.slice();
@@ -1729,6 +1731,128 @@
       }
       return out;
     }
+
+
+    // Leitores específicos por emissor (corrigem o que o leitor genérico erra)
+    function issuerOverride(text) {
+      const num = v => Math.round(parseFloat(String(v).replace(/\./g, '').replace(',', '.')) * 100) / 100, M = '(\\d{1,3}(?:\\.\\d{3})*,\\d{2})';
+      const one = (re, i = 1) => { const m = text.match(re); return m ? m[i] : null; };
+      if (/BANCO SANTANDER \(BRASIL\)/i.test(text) && /Detalhamento da Fatura/i.test(text)) {
+        const a = text.search(/Detalhamento da Fatura/i), b = text.search(/Resumo da Fatura/i), sec = text.slice(a, b > a ? b : undefined);
+        const re = new RegExp('^(?:\\d\\s+)?(\\d{2}\\/\\d{2})\\s+(.+?)\\s+(-?' + M + ')(?:\\s+0,00)?$');
+        const items = [];
+        sec.split('\n').forEach(l => { const m = l.trim().match(re); if (m && !/^(compra|data)/i.test(m[2])) items.push({ date: m[1], desc: m[2].replace(/\s+/g, ' ').trim(), val: num(m[3]), selected: true }); });
+        const meta = {}, lim = one(new RegExp('Seu limite é\\s*R\\$\\s*' + M)), cl = one(/realizados até\s+(\d{1,2})\/\d{2}/i), du = one(/Vencimento\s*\n?\s*(\d{2})\/\d{2}\/\d{4}/i);
+        if (lim) meta.limit = num(lim); if (cl) meta.close = +cl; if (du) meta.due = +du;
+        const vt = one(new RegExp('VALOR TOTAL\\s+' + M)), fut = one(new RegExp('tarifas\\s+' + M, 'i'));
+        const net = Math.round(items.reduce((x, y) => x + y.val, 0) * 100) / 100;
+        return { items, decl: [vt ? num(vt) : net, net], meta, future: fut ? num(fut) : null };
+      }
+      if (/BANCO CSF|FATURA MENSAL CART[ÃA]O/i.test(text) && /LAN[ÇC]AMENTOS NO BRASIL/i.test(text)) {
+        const meta = {}, lim = one(new RegExp('Limite de cr[ée]dito:\\s*R\\$\\s*' + M, 'i')), du = one(/TOTAL DA SUA FATURA[\s\S]{0,160}?(\d{2})\/\d{2}\/\d{4}/i), cl = one(/FECHAMENTO DA PR[ÓO]XIMA FATURA\s+(\d{2})\/\d{2}\/\d{4}/i);
+        if (lim) meta.limit = num(lim); if (du) meta.due = +du; if (cl) meta.close = +cl;
+        const fut = one(new RegExp('Total de parcelas a pagar:\\s*R\\$\\s*' + M, 'i')), tot = one(new RegExp('TOTAL DA FATURA\\s+R\\$\\s*' + M));
+        return { meta, future: fut ? num(fut) : null, decl: tot ? [num(tot)] : null };
+      }
+      return null;
+    }
+
+
+    // ================= EXTRATO DE CONTA (Bradesco) =================
+    const BRL2 = v => Math.round(parseFloat(String(v).replace(/\./g, '').replace(',', '.')) * 100) / 100;
+    function parseBradescoExtrato(text) {
+      const lines = text.split('\n').map(l => l.trim()).filter(Boolean), out = [];
+      const isHead = l => /^(Bradesco Celular|Data:|Nome:|Extrato de:|Data Hist[óo]rico|Total\b)/i.test(l);
+      const rowRe = /(?:^|\s)(\d{5,8})\s+(\d{1,3}(?:\.\d{3})*,\d{2})\s+(-?\d{1,3}(?:\.\d{3})*,\d{2})$/;
+      let date = null, buf = [], prev = null;
+      for (const l of lines) {
+        if (isHead(l)) { if (/^Total\b/i.test(l)) break; continue; }
+        let m = l.match(/^(\d{2})\/(\d{2})\/(\d{4})\s*(.*)$/);
+        let rest = l;
+        if (m) { date = m[3] + '-' + m[2] + '-' + m[1]; rest = m[4]; if (!rest) { buf = []; continue; } }
+        if (!date) continue;
+        const r = rest.match(rowRe);
+        if (r) {
+          const head = rest.slice(0, r.index).trim(); if (head) buf.push(head);
+          const val = BRL2(r[2]), saldo = BRL2(r[3]);
+          const histRaw = buf.join(' | ');
+          let sign;
+          if (prev !== null) sign = Math.abs((prev + val) - saldo) < 0.015 ? 1 : (Math.abs((prev - val) - saldo) < 0.015 ? -1 : 0);
+          else sign = 0;
+          if (!sign) sign = /RECEBID|CREDITO\/DEBITO|LIB EMPREST|DEVOLUCAO|RECEBIMENTO|VENCIMENTO FUNC|RENTAB|EMPRESTIMO PESSOAL|EMPR\. PESSOAL/i.test(histRaw) && !/PARCELA|MORA/i.test(histRaw) ? 1 : -1;
+          prev = saldo;
+          const desc = histRaw.replace(/\s*\|\s*/g, ' · ').replace(/\b(REM|DES):\s*/g, '').replace(/\s+\d{2}\/\d{2}(?=\s|$)/g, '').replace(/\s+/g, ' ').trim();
+          out.push({ iso: date, desc, val: Math.round(sign * val * 100) / 100, saldo, docto: r[1] });
+          buf = [];
+        } else buf.push(rest);
+      }
+      return out;
+    }
+    const BANK_CATS = ['Mercado', 'Alimentação', 'Moradia e contas', 'Transporte', 'Saúde e terapias', 'Lazer', 'Educação', 'Assinaturas', 'Empréstimos e dívidas', 'Multas e impostos', 'Previdência', 'Outros'];
+    function classifyBankTx(t) {
+      const d = t.desc.toUpperCase(), cr = t.val > 0;
+      const me = /LUCAS VICTOR MAELLO/.test(d) && /PIX (RECEBIDO|ENVIADO)/.test(d);
+      if (/VENCIMENTO FUNCIONARIO/.test(d) && cr) return { kind: 'salary', cat: 'Salário' };
+      if (me) return { kind: 'self', cat: 'Transferência própria' };
+      if (/GASTOS CARTAO DE CREDITO/.test(d)) return { kind: 'cardbill', cat: 'Fatura de cartão' };
+      if (/PAGTO ELETRON COBRANCA/.test(d) && /SANTANDER|CSF|ITA CBD|PICPAY|NUBANK|MERCADO PAGO|XP /.test(d)) return { kind: 'cardbill', cat: 'Fatura de cartão' };
+      if (/QR CODE/.test(d) && /NU PAGAMENTOS|MERCADO PAGO INSTITUI|BANCO SANTANDER|PICPAY|ITAU UNIBANCO/.test(d) && !cr) return { kind: 'cardbill', cat: 'Pagamento a outro banco' };
+      if (/AYMORE|FINANCIAMENTO/.test(d) && !cr) return { kind: 'loanpay', cat: 'Empréstimos e dívidas' };
+      if (/PARCELA CREDITO PESSOAL|MORA CREDITO PESSOAL/.test(d)) return { kind: 'loanpay', cat: 'Empréstimos e dívidas' };
+      if (/EMPRESTIMO PESSOAL|EMPR\. PESSOAL|LIB EMPRESTIM/.test(d) && cr) return { kind: 'loanin', cat: 'Empréstimo recebido' };
+      if (/CARTAO CREDITO\/DEBITO|SAQUE CARTAO/.test(d)) return { kind: 'cardloan', cat: 'Cartão como dinheiro' };
+      if (/DEVOLUCAO PIX/.test(d)) return { kind: 'refund', cat: 'Estorno' };
+      if (/RECEBIMENTO FORNECEDOR/.test(d)) return { kind: 'income', cat: 'Reembolsos e variáveis' };
+      if (/RENTAB\.INVEST/.test(d)) return { kind: 'income', cat: 'Rendimentos' };
+      if (cr) return { kind: 'income', cat: 'Pix e outras entradas' };
+      let cat = 'Outros';
+      if (/PLANO PREV|VGBL/.test(d)) cat = 'Previdência';
+      else if (/SAUDE|FARMAC|DROG|MEDI|CLINIC/.test(d)) cat = 'Saúde e terapias';
+      else if (/TRIBUTO|RECEITA FEDERAL|MULTAS/.test(d)) cat = 'Multas e impostos';
+      else if (/TELEFONICA|VIVO|ENERGIA|ENEL|SABESP|ALUGUEL|CONDOM/.test(d)) cat = 'Moradia e contas';
+      else if (/UBER|99 ?(POP|TAXI)|POSTO|ESTACION|PARK|SEM PARAR/.test(d)) cat = 'Transporte';
+      else if (/99 ?FOOD|IFOOD|RESTAUR|LANCHON|PADARIA|MERCADO|SUPERM/.test(d)) cat = 'Alimentação';
+      else if (/MOTEIS|BAR |CINEMA|SHOW/.test(d)) cat = 'Lazer';
+      else if (/NETFLIX|SPOTIFY|GOOGLE|APPLE|PRIME/.test(d)) cat = 'Assinaturas';
+      return { kind: 'expense', cat };
+    }
+    function importBankExtrato(text) {
+      const rows = parseBradescoExtrato(text); if (!rows.length) return 0;
+      takeSnapshot && takeSnapshot('Antes de importar extrato', true);
+      state.bankTx = state.bankTx || [];
+      const seen = new Set(state.bankTx.map(t => t.iso + '|' + t.docto + '|' + t.val));
+      let n = 0;
+      rows.forEach(r => { const k = r.iso + '|' + r.docto + '|' + r.val; if (seen.has(k)) return; seen.add(k); const c = classifyBankTx(r); state.bankTx.push({ id: 'bk' + r.iso + r.docto + n, ...r, ...c, acct: 'bradesco' }); n++; });
+      state.bankTx.sort((a, b) => b.iso.localeCompare(a.iso));
+      saveState();
+      const sal = state.bankTx.filter(t => t.kind === 'salary').sort((a, b) => a.iso.localeCompare(b.iso));
+      if (sal.length && !(state.incomes || []).some(x => /sal[aá]rio/i.test(x.name))) {
+        const avg = Math.round(sal.slice(-4).reduce((a, t) => a + t.val, 0) / Math.min(4, sal.length) * 100) / 100;
+        const lista = sal.slice(-5).map(t => t.iso.slice(8) + '/' + t.iso.slice(5, 7) + ' ' + formatBRL(t.val)).join('\n');
+        if (confirm('Encontrei créditos de salário no extrato:\n' + lista + '\n\nMédia dos últimos meses: ' + formatBRL(avg) + '.\nCadastrar como renda mensal "Salário (líquido)"?')) {
+          state.incomes = state.incomes || [];
+          state.incomes.push({ id: Date.now(), name: 'Salário (líquido, média)', val: avg, day: +sal[sal.length - 1].iso.slice(8) || 28 });
+          saveState();
+        }
+      }
+      renderAll();
+      return n;
+    }
+    function openBankTx() {
+      const tx = state.bankTx || [], fmt = d => d.slice(8) + '/' + d.slice(5, 7);
+      const months = [...new Set(tx.map(t => t.iso.slice(0, 7)))].sort().reverse().slice(0, 4);
+      const spend = {}; tx.filter(t => t.kind === 'expense' && t.val < 0).forEach(t => { const m = t.iso.slice(0, 7); (spend[m] = spend[m] || {})[t.cat] = ((spend[m] || {})[t.cat] || 0) - t.val; });
+      const sec = t => `<div class="micro-label" style="margin:14px 0 6px;">${t}</div>`;
+      const sums = months.map(m => { const o = spend[m] || {}, tot = Object.values(o).reduce((a, b) => a + b, 0); const rows = Object.entries(o).sort((a, b) => b[1] - a[1]).map(([c, v]) => `<div style="display:flex; justify-content:space-between; font-size:12.5px;"><span>${esc(c)}</span><span class="num">${formatBRL(v)}</span></div>`).join('');
+        return `<div class="glass-card" style="margin-bottom:8px;"><div style="display:flex; justify-content:space-between; font-weight:600; font-size:13px; margin-bottom:6px;"><span>${m.slice(5)}/${m.slice(0, 4)}</span><span class="num">${formatBRL(tot)}</span></div>${rows || '<span style="font-size:12px; color:var(--text-secondary);">Sem gastos categorizados</span>'}</div>`; }).join('');
+      const list = tx.slice(0, 40).map(t => `<div style="display:flex; justify-content:space-between; gap:8px; font-size:12px;"><span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${fmt(t.iso)} · ${esc(t.desc)}</span><span class="num" style="color:${t.val < 0 ? '#E3D6A0' : 'var(--emerald-soft)'}">${formatBRL(t.val)}</span></div>`).join('');
+      document.getElementById('card-modal-body').innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><div class="brand-title">Extrato e categorias</div><button class="icon-circle-btn" onclick="closeModal('card-modal')">✕</button></div>
+        <div style="font-size:11.5px; color:var(--text-secondary); margin-top:4px;">Gastos reais da conta (sem faturas de cartão, parcelas de empréstimo e transferências próprias).</div>
+        ${sec('Gastos por mês e categoria')}${sums || '<div class="glass-card">Sem dados.</div>'}${sec('Últimos lançamentos (' + tx.length + ' no total)')}<div class="glass-card" style="display:flex; flex-direction:column; gap:6px;">${list}</div>`;
+      openModal('card-modal');
+    }
+    const _renderAllBase3 = renderAll;
+    renderAll = function () { _renderAllBase3(); const el = document.getElementById('saldo-panel'); if (el && (state.bankTx || []).length && !el.querySelector('#btn-extrato')) el.insertAdjacentHTML('beforeend', '<button id="btn-extrato" class="btn-ghost" style="margin-top:10px; width:100%;" onclick="openBankTx()">Ver extrato e categorias</button>'); };
 
     function guessCard(name, text) { detectAndSelectCard(text, name); }
 
@@ -2310,7 +2434,7 @@
       if (state.cardBills) delete state.cardBills[id];
       delete state.cardsX[id]; saveState(); closeModal('card-modal'); renderAll();
     }
-    const BANKS = [['Nubank', /nubank|nu pagamentos|ultravioleta/i], ['Mercado Pago', /mercado\s*pago|mercado\s*livre/i], ['PicPay', /picpay/i], ['Bradesco', /bradesco|nanquim|aeternum/i], ['Itaú', /ita[uú]|uniclass|personnalit/i], ['Inter', /banco inter/i], ['C6 Bank', /c6 bank/i], ['Santander', /santander/i], ['Banco do Brasil', /banco do brasil|ourocard/i], ['Caixa', /caixa econ/i], ['BTG', /btg pactual/i]];
+    const BANKS = [['Carrefour', /banco csf|fatura mensal cart[aã]o|carrefour/i], ['Nubank', /nubank|nu pagamentos|ultravioleta/i], ['Mercado Pago', /mercado\s*pago|mercado\s*livre/i], ['PicPay', /picpay/i], ['Bradesco', /bradesco|nanquim|aeternum/i], ['Itaú', /ita[uú]|uniclass|personnalit/i], ['Inter', /banco inter/i], ['C6 Bank', /c6 bank/i], ['Santander', /santander/i], ['Banco do Brasil', /banco do brasil|ourocard/i], ['Caixa', /caixa econ/i], ['BTG', /btg pactual/i]];
     function detectCard(text, name) {
       const head = name + ' ' + text.slice(0, 3000), b = BANKS.find(([, re]) => re.test(head));
       if (!b) return null;
@@ -2343,7 +2467,7 @@
       return { m, bill, parc, used: bill + parc, avail: m.availBank != null ? m.availBank : m.limit - bill - parc };
     }
     const dd = n => n ? 'dia ' + String(n).padStart(2, '0') : '—';
-    const BANK_COLORS = { 'Itaú': ['#C99266', '#8F5F3F'], 'Nubank': ['#9B7FB6', '#6C5388'], 'Bradesco': ['#C47A84', '#8E505A'], 'Mercado Pago': ['#76A9C6', '#4A748F'], 'PicPay': ['#80B79A', '#527F68'], 'Inter': ['#D0A074', '#9A6F4A'], 'C6 Bank': ['#6E7279', '#444850'], 'Santander': ['#C27573', '#8A4A49'], 'Banco do Brasil': ['#7692C2', '#4C6590'], 'Caixa': ['#74A3C4', '#4A7390'], 'BTG': ['#62779A', '#3E4E6B'] };
+    const BANK_COLORS = { 'Carrefour': ['#8DA7C9', '#5B7595'], 'Santander': ['#C98F86', '#8F5F59'], 'XP': ['#C9B88A', '#8F8260'], 'Itaú': ['#C99266', '#8F5F3F'], 'Nubank': ['#9B7FB6', '#6C5388'], 'Bradesco': ['#C47A84', '#8E505A'], 'Mercado Pago': ['#76A9C6', '#4A748F'], 'PicPay': ['#80B79A', '#527F68'], 'Inter': ['#D0A074', '#9A6F4A'], 'C6 Bank': ['#6E7279', '#444850'], 'Santander': ['#C27573', '#8A4A49'], 'Banco do Brasil': ['#7692C2', '#4C6590'], 'Caixa': ['#74A3C4', '#4A7390'], 'BTG': ['#62779A', '#3E4E6B'] };
     function pastelBg(c) {
       const rgb = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)).join(',');
       return `linear-gradient(135deg,rgba(${rgb(c[0])},.34),rgba(${rgb(c[1])},.10)),#0f1d19`;
@@ -3150,7 +3274,12 @@ ESTRATÉGIA ESCOLHIDA: ${state.debtStrategy === 'avalanche' ? 'Avalanche (maior 
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
+          try { takeSnapshot('Antes de restaurar backup', true); } catch (e2) {}
+          const old = state;
           state = { ...defaultState, ...JSON.parse(e.target.result) };
+          // as chaves não vão no backup: mantém as que já estão neste aparelho
+          if (old.apiKey && !state.apiKey) state.apiKey = old.apiKey;
+          if (old.pluggy && old.pluggy.clientSecret) { state.pluggy = state.pluggy || {}; state.pluggy.clientSecret = old.pluggy.clientSecret; }
           saveState();
           renderAll();
           showToast('Backup restaurado com sucesso!');
