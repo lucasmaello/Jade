@@ -1136,7 +1136,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <div>
           <div class="brand-title">Configurações & App</div>
-          <div class="brand-sub">Offline-first, Ícone Jade & Backup · v65</div>
+          <div class="brand-sub">Offline-first, Ícone Jade & Backup · v68</div>
         </div>
         <button class="icon-circle-btn" onclick="closeModal('settings-modal')">✕</button>
       </div>
@@ -1998,6 +1998,7 @@
       const fixo = P_after(planBase, loanM); return { consM, consD, caixa, taxa, quitarP, mkey, planBase, ovr, freed, others, carSale, fixo, bon, bk, ponte: -ponte, alloc, H, lab, loanM, buyM, pessM, entra, inc, pagfor, custo, custoAuto, conta, cartao, base, falta: -falta, B, S, loanEnd, endCard, debtCard, debtBuy, debtJuros, pessEnd, pess };
     }
     function P_after(base, loanM) { const e = loanM.findIndex(v => v < 1); if (e < 0 || e >= base.length) return 0; const r = base.slice(e); return r.reduce((a, b) => a + b, 0) / r.length; }
+    function nomOf(d) { return (!d.auto && d.rate && d.rem && d.parcela && d.kind !== 'escola') ? d.parcela * d.rem : Math.max(0, d.total - d.paid); }
     function pvOf(d) { const n = d.rem, r = (d.rate || 0) / 100, p = d.parcela || 0; if (d.auto || !n || !p) return Math.max(0, d.total - d.paid); return r > 0 ? p * (1 - Math.pow(1 + r, -n)) / r : p * n; }
     function monthName(k) { const n = new Date(); return new Date(n.getFullYear(), n.getMonth() + 1 + k, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }); }
     function editCusto() {
@@ -2509,7 +2510,10 @@
       const totalPaid = state.debts.reduce((a, b) => a + (b.paid || 0) + (b.n && b.rem != null && b.n > b.rem ? (b.n - b.rem) * (b.parcela || 0) : 0), 0);
       const pctPaid = (remaining + totalPaid) > 0 ? Math.round((totalPaid / (remaining + totalPaid)) * 100) : 100;
 
-      document.getElementById('debt-total-display').textContent = formatBRL(remaining);
+      { const nomT = state.debts.reduce((t, d) => t + nomOf(d), 0), pvT = state.debts.reduce((t, d) => t + (isLoan(d) && !d.auto ? pvOf(d) : Math.max(0, d.total - d.paid)), 0);
+        document.getElementById('debt-total-display').textContent = formatBRL(nomT);
+        let pv = document.getElementById('debt-total-pv'); if (!pv) { document.getElementById('debt-total-display').insertAdjacentHTML('afterend', '<div id="debt-total-pv" style="font-size:12.5px; margin-top:4px;"></div>'); pv = document.getElementById('debt-total-pv'); }
+        pv.innerHTML = `<span style="color:#9DC2A4;">a valor presente: <span class="num">${formatBRL(pvT)}</span></span> <span style="color:var(--text-secondary);">· desconto ${formatBRL(nomT - pvT)}</span>`; }
       document.getElementById('debt-paid-display').textContent = formatBRL(totalPaid);
       document.getElementById('debt-progress-bar').style.width = `${pctPaid}%`;
 
@@ -2578,18 +2582,18 @@
         return `<div onclick="openLoan('${d.id}')" style="cursor:pointer; padding:12px 0; border-top:1px solid rgba(255,255,255,0.06);">
           <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
             <span style="font-size:14px; font-weight:500; min-width:0;">${esc(d.name)}${isFirst ? ' <br><span style="display:inline-block; white-space:nowrap; font-size:10px; margin-top:4px; padding:2px 7px; border-radius:20px; border:1px solid rgba(255,255,255,.25); color:var(--text-secondary);">atacar primeiro</span>' : ''}</span>
-            <span class="num" style="font-size:15px; white-space:nowrap;">${formatBRL(rem)}</span>
+            <span class="num" style="font-size:15px; white-space:nowrap;">${formatBRL(nomOf(d))}</span>
           </div>
           <div style="display:flex; justify-content:space-between; gap:8px; margin-top:3px; font-size:11.5px; color:var(--text-secondary);">
             <span class="num">${bits || (d.est ? 'saldo estimado' : '')}</span><span class="num">${d.rate ? d.rate + '% a.m.' : ''}</span>
           </div>
-          ${d.auto ? '<div style="font-size:11px; color:var(--text-secondary); margin-top:3px;">Antecipar não dá desconto: paga só mês a mês.</div>' : (d.rate && d.rem && d.parcela && d.kind !== 'escola') ? `<div style="display:flex; justify-content:space-between; font-size:12px; margin-top:4px;"><span style="color:var(--emerald-soft);">Quitar hoje (valor presente)</span><span class="num" style="color:var(--emerald-soft);">${formatBRL(pvOf(d))}</span></div>` : ''}
+          ${d.auto ? '<div style="font-size:11px; color:var(--text-secondary); margin-top:3px;">Antecipar não dá desconto: paga só mês a mês.</div>' : (d.rate && d.rem && d.parcela && d.kind !== 'escola') ? (() => { const nom = d.parcela * d.rem, pv = pvOf(d); return `<div style="display:flex; justify-content:space-between; font-size:12px; margin-top:4px;"><span style="color:#9DC2A4;">Quitar hoje (valor presente)</span><span class="num" style="color:#9DC2A4;">${formatBRL(pv)}</span></div><div style="font-size:11px; color:var(--text-secondary); text-align:right; margin-top:1px;">desconto de juros: ${formatBRL(nom - pv)}</div>`; })() : ''}
           <div class="progress-track" style="margin-top:7px; height:3px;"><div class="progress-fill" style="width:${pct}%; background:rgba(255,255,255,.35);"></div></div>
         </div>`;
       };
       const loans = sortedDebts.filter(isLoan), other = sortedDebts.filter(d => !isLoan(d));
       const group = (title, arr, sub) => arr.length ? `<div class="glass-card" style="padding-bottom:4px;">
-        <div style="display:flex; justify-content:space-between; align-items:baseline;"><span class="micro-label">${title}</span><span class="num" style="font-size:12px; color:var(--text-secondary);">${formatBRL(arr.reduce((t, d) => t + d.total - d.paid, 0))}</span></div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline;"><span class="micro-label">${title}</span><span class="num" style="font-size:12px; color:var(--text-secondary); text-align:right;">${formatBRL(arr.reduce((t, d) => t + nomOf(d), 0))}<br><span style="color:#9DC2A4; font-size:11px;">hoje ${formatBRL(arr.reduce((t, d) => t + (isLoan(d) && !d.auto ? pvOf(d) : Math.max(0, d.total - d.paid)), 0))}</span></span></div>
         <div style="margin-top:6px;">${arr.map(d => row(d, d === first)).join('')}</div>
         ${sub ? `<div style="font-size:11px; color:var(--text-secondary); padding:6px 0 10px;">${sub}</div>` : ''}</div>` : '';
       const cLoans = other.filter(d => d.cardLoan), cBuys = other.filter(d => d.auto && !d.cardLoan), rest = other.filter(d => !d.cardLoan && !d.auto);
