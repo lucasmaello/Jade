@@ -779,7 +779,7 @@
         <div id="mes-panel" style="display:flex; flex-direction:column; gap:14px;"></div>
         <div id="saldo-panel"></div>
         <div id="comp-panel" style="display:none;"></div>
-        <div class="micro-label" style="margin:4px 2px -6px;">Cartões · toque para ver detalhes</div>
+        <div class="micro-label" id="cards-livre-label" style="margin:4px 2px -6px;">Cartões · toque para ver detalhes</div>
         <!-- Carrossel Cartões Nubank, Bradesco Prime & Itaú -->
         <div class="cards-carousel" id="cards-carousel"></div>
 
@@ -1136,7 +1136,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <div>
           <div class="brand-title">Configurações & App</div>
-          <div class="brand-sub">Offline-first, Ícone Jade & Backup · v61</div>
+          <div class="brand-sub">Offline-first, Ícone Jade & Backup · v65</div>
         </div>
         <button class="icon-circle-btn" onclick="closeModal('settings-modal')">✕</button>
       </div>
@@ -2035,24 +2035,24 @@
         const sai = [['Custo de vida', P.custo], ['Parcelas dos cartões', P.loanM[k] + P.buyM[k]], ['Carros e empréstimos na conta', P.pessM[k]], ['Consignados (descontados na folha)', P.consM[k]]].concat(isB && P.ponte > 0 ? [['Pagar a ponte dos cartões (com taxa)', P.ponte * (1 + P.taxa)]] : []).concat(itemsAt(k).filter(it => it.tipo === 'sai').map(it => [it.name, +it.val])).filter(x => x[1] > 0.5);
         const e = ent.reduce((t, x) => t + x[1], 0), s2 = sai.reduce((t, x) => t + x[1], 0), r = e - s2;
         const km = v => (Math.round(v / 100) / 10).toLocaleString('pt-BR') + ' mil', big = Math.max(e, s2, 1), over = e >= s2, wSmall = Math.min(66, (over ? s2 : e) / big * 100);
-        const cE = 'var(--emerald-soft)', cS = 'rgba(227,214,160,.85)', bgBig = over ? cE : 'rgba(227,214,160,.22)', fgBig = over ? '#0b1f17' : YEL;
+        const cE = 'rgba(122,168,140,.42)', cS = 'rgba(168,176,172,.34)', tE = '#DCEBDF', tS = '#D6DBD8', bgBig = over ? 'rgba(122,168,140,.28)' : 'rgba(168,176,172,.12)', fgBig = over ? tE : tS;
         const smallIn = wSmall >= 24;
         return `<details style="border-top:1px solid rgba(255,255,255,.06);"><summary style="list-style:none; cursor:pointer; display:grid; grid-template-columns:44px 1fr 58px; gap:8px; align-items:center; padding:8px 0; font-size:12px;">
-          <span style="color:var(--text-secondary);">${P.lab(k).replace('/27', '').replace('/28', '')}${isB ? '<br><span style="font-size:9.5px; color:var(--emerald-soft);">bônus</span>' : ''}</span>
+          <span style="color:var(--text-secondary);">${P.lab(k).replace('/27', '').replace('/28', '')}${isB ? '<br><span style="font-size:9.5px; color:#9DC2A4;">bônus</span>' : ''}</span>
           <div style="position:relative; height:26px;">
-            <div style="position:absolute; inset:0; border-radius:7px; background:${bgBig}; ${over ? '' : 'border:1px solid rgba(227,214,160,.45);'} display:flex; align-items:center; justify-content:flex-end; padding-right:8px; box-sizing:border-box;"><span class="num" style="font-size:11px; font-weight:600; color:${fgBig}; ">${over ? '' : 'sai '}${km(over ? e : s2)}</span></div>
-            <div style="position:absolute; left:0; top:3px; bottom:3px; width:${Math.max(wSmall, 2)}%; border-radius:6px; background:${over ? cS : cE}; display:flex; align-items:center; padding-left:7px; box-sizing:border-box; overflow:hidden;"><span class="num" style="color:#0b1f17; font-weight:600; font-size:11px; white-space:nowrap;">${smallIn ? (over ? 'sai ' : '') + km(over ? s2 : e) : ''}</span></div>
-            ${smallIn ? '' : `<span class="num" style="position:absolute; top:50%; left:${Math.max(wSmall, 2)}%; transform:translate(5px,-50%); font-size:11px; font-weight:600; white-space:nowrap; color:${over ? '#0b1f17' : cE};">${(over ? 'sai ' : '') + km(over ? s2 : e)}</span>`}
+            <div style="position:absolute; inset:0; border-radius:7px; background:${bgBig}; border:1px solid ${over ? 'rgba(122,168,140,.35)' : 'rgba(168,176,172,.26)'}; display:flex; align-items:center; justify-content:flex-end; padding-right:8px; box-sizing:border-box;"><span class="num" style="font-size:11px; font-weight:600; color:${fgBig}; ">${over ? '' : 'sai '}${km(over ? e : s2)}</span></div>
+            <div style="position:absolute; left:0; top:3px; bottom:3px; width:${Math.max(wSmall, 2)}%; border-radius:6px; background:${over ? cS : cE}; display:flex; align-items:center; padding-left:7px; box-sizing:border-box; overflow:hidden;"><span class="num" style="color:${over ? tS : tE}; font-weight:600; font-size:11px; white-space:nowrap;">${smallIn ? (over ? 'sai ' : '') + km(over ? s2 : e) : ''}</span></div>
+            ${smallIn ? '' : `<span class="num" style="position:absolute; top:50%; left:${Math.max(wSmall, 2)}%; transform:translate(5px,-50%); font-size:11px; font-weight:600; white-space:nowrap; color:${over ? tS : tE};">${(over ? 'sai ' : '') + km(over ? s2 : e)}</span>`}
           </div>
-          <span class="num" style="text-align:right; font-weight:600; color:${r < 0 ? YEL : 'var(--emerald-soft)'};">${r < 0 ? '−' : '+'}${km(Math.abs(r))}</span></summary>
+          <span class="num" style="text-align:right; font-weight:600; color:${r < 0 ? '#CDBE93' : '#9DC2A4'};">${r < 0 ? '−' : '+'}${km(Math.abs(r))}</span></summary>
           <div style="font-size:12px; padding:0 0 10px;"><div class="micro-label" style="margin:2px 0 2px; font-size:9.5px;">Entra</div>${ent.map(x => linha(x[0], x[1], 'var(--emerald-soft)')).join('')}${(state.incomes || []).filter(x => x.note).map(x => `<div style="font-size:10.5px; color:var(--text-secondary); margin-top:2px;">${esc(x.note)}</div>`).join('')}<div class="micro-label" style="margin:8px 0 2px; font-size:9.5px;">Sai</div>${sai.map(x => linha(x[0], x[1])).join('')}</div></details>`; };
       const MX = Math.max(1, ...P.planBase.map((_, k) => { const ent = incAt(k).reduce((t, x) => t + x[1], 0) + (P.pagfor || 0) + itemsAt(k).filter(it => it.tipo === 'entra').reduce((t, it) => t + +it.val, 0); const sa = P.custo + P.loanM[k] + P.buyM[k] + P.pessM[k] + P.consM[k] + itemsAt(k).filter(it => it.tipo === 'sai').reduce((t, it) => t + +it.val, 0); return Math.max(ent, sa); })) * 1.08;
       const semCusto = !(P.custo > 0);
       const r0 = (() => { const k = 0, isB = P.bon && P.bon.val > 0 && k === P.bk; const e = incAt(k).reduce((t, x) => t + x[1], 0) + (P.pagfor || 0) + itemsAt(k).filter(it => it.tipo === 'entra').reduce((t, it) => t + +it.val, 0); const sa = P.custo + P.loanM[k] + P.buyM[k] + P.pessM[k] + P.consM[k] + itemsAt(k).filter(it => it.tipo === 'sai').reduce((t, it) => t + +it.val, 0); return e - sa; })();
-      const meses = `<div class="glass-card"><div style="display:flex; justify-content:space-between; align-items:flex-end; gap:10px;"><div><div class="micro-label">Próximos meses</div><div style="font-size:12.5px; color:var(--text-secondary); margin-top:6px;">${monthName(0).replace(/ de \d{4}/, '')} fecha com</div></div><div class="num" style="font-size:24px; font-weight:500; color:${r0 < 0 ? YEL : 'var(--emerald-soft)'};">${r0 < 0 ? '−' : '+'}${k0(Math.abs(r0))}</div></div>
+      const meses = `<div class="glass-card"><div style="display:flex; justify-content:space-between; align-items:flex-end; gap:10px;"><div><div class="micro-label">Próximos meses</div><div style="font-size:12.5px; color:var(--text-secondary); margin-top:6px;">${monthName(0).replace(/ de \d{4}/, '')} fecha com</div></div><div class="num" style="font-size:24px; font-weight:500; color:${r0 < 0 ? '#CDBE93' : '#9DC2A4'};">${r0 < 0 ? '−' : '+'}${k0(Math.abs(r0))}</div></div>
         <div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">Toque num mês para ver o detalhe.</div>
         ${semCusto ? `<button onclick="editCusto()" style="all:unset; cursor:pointer; display:block; margin-top:10px; padding:10px 12px; border-radius:12px; border:1px solid ${YEL}; color:${YEL}; font-size:12.5px;">Informe seu custo de vida (mercado, contas, gasolina) para a conta ficar certa</button>` : ''}
-        <div style="display:flex; gap:14px; margin-top:10px; font-size:11px; color:var(--text-secondary);"><span><span style="display:inline-block; width:10px; height:10px; border-radius:3px; background:var(--emerald-soft); vertical-align:-1px;"></span> o que entra</span><span><span style="display:inline-block; width:10px; height:10px; border-radius:3px; background:rgba(227,214,160,.35); border:1px solid rgba(227,214,160,.6); vertical-align:-1px;"></span> o que sai</span><span style="margin-left:auto;">sobra/falta</span></div>
+        <div style="display:flex; gap:14px; margin-top:10px; font-size:11px; color:var(--text-secondary);"><span><span style="display:inline-block; width:10px; height:10px; border-radius:3px; background:rgba(122,168,140,.6); vertical-align:-1px;"></span> o que entra</span><span><span style="display:inline-block; width:10px; height:10px; border-radius:3px; background:rgba(168,176,172,.45); vertical-align:-1px;"></span> o que sai</span><span style="margin-left:auto;">sobra/falta</span></div>
         ${P.planBase.map((_, k) => mesRow(k)).join('')}
         ${semCusto ? '' : `<button onclick="editCusto()" style="all:unset; cursor:pointer; margin-top:8px; font-size:11.5px; color:var(--text-secondary); text-decoration:underline;">Custo de vida: ${f(P.custo)}${state.custoVida ? '' : ' (estimado pelo extrato)'} · ajustar</button>`}</div>`;
       // 3. o que fazer
@@ -2135,8 +2135,9 @@
       const venc = `<div class="glass-card"><div class="micro-label">Próximos vencimentos</div><div style="margin-top:6px;">${list || '<div style="font-size:12.5px; color:var(--text-secondary);">Nada nos próximos dias.</div>'}</div></div>`;
       el.innerHTML = (window._panorama || '') + venc;
     }
+    function renderLivreLabel() { const el = document.getElementById('cards-livre-label'); if (!el) return; let t = 0; try { cardIds().forEach(cid => { const n = cardNums(cid); t += Math.max(0, n.avail || 0); }); } catch (e) { return; } el.innerHTML = `Cartões · <span style="color:var(--emerald-soft); letter-spacing:0;">${formatBRL(t)} livres no total</span>`; }
     const _renderAllBase6 = renderAll;
-    renderAll = function () { _renderAllBase6(); try { renderMes(); } catch (e) { console.warn('mes', e); } };
+    renderAll = function () { _renderAllBase6(); try { renderMes(); } catch (e) { console.warn('mes', e); } try { renderLivreLabel(); } catch (e) {} };
 
     // ===== Editor do plano =====
     function openPlanEditor() {
